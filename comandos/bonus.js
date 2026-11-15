@@ -12,6 +12,10 @@ const {
 
 const { obterConfiguracao } = require("../utils/configuracoes");
 
+
+
+
+
 module.exports = {
     data: new SlashCommandBuilder()
         .setName("bonus")

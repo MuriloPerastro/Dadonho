@@ -38,6 +38,7 @@ function removerBonusCargo(guildId, cargoId) {
 }
 
 // Calcula somente o maior bônus entre os cargos do membro.
+
 function calcularBonus(guildId, membro) {
     const configuracao = obterConfiguracao(guildId);
 
@@ -49,7 +50,13 @@ function calcularBonus(guildId, membro) {
 
     let maiorBonus = 0;
 
-    for (const cargoId of membro.roles.cache.keys()) {
+    // Obtém os IDs dos cargos do jogador.
+    const cargos = membro.roles.cache
+        ? membro.roles.cache.keys()
+        : membro.roles;
+
+    // Verifica o bônus de cada cargo.
+    for (const cargoId of cargos) {
         const bonus = cargosBonus[cargoId] || 0;
 
         if (bonus > maiorBonus) {
@@ -59,6 +66,7 @@ function calcularBonus(guildId, membro) {
 
     return maiorBonus;
 }
+
 
 module.exports = {
     definirBonusAtivo,

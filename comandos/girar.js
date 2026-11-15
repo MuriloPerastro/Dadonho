@@ -1,6 +1,11 @@
-
+const { registrar100 } = require("../utils/ranking");
 const { SlashCommandBuilder } = require("discord.js");
 const { randomInt } = require("node:crypto");
+
+const {
+    frasesNumericas,
+    frasesAcoes
+} = require("../utils/frases");
 
 const { obterCanal } = require("../utils/configuracoes");
 const { tentarGirar } = require("../utils/cooldowns");
@@ -65,12 +70,47 @@ module.exports = {
             resultadoOriginal + bonus,
             100
         );
+        // Registra o jogador caso o resultado final seja 100.
+        if (resultadoFinal === 100) {
+            const nome = interaction.member.nickname
+                || interaction.user.globalName
+                || interaction.user.username;
 
-        // Monta a mensagem do resultado.
-        let mensagem = `🎲 **Resultado: ${resultadoFinal}**`;
+            registrar100(
+                servidorId,
+                interaction.user.id,
+                nome
+            );
+        }
+
+        // Decide qual categoria de frase será utilizada.
+        // 0 = frase numérica.
+        // 1 = frase de ação.
+        const tipoFrase = randomInt(0, 2);
+
+        let frase;
+
+        // Escolhe a frase correspondente ao resultado.
+        if (tipoFrase === 0) {
+            frase = frasesNumericas[resultadoFinal - 1];
+        } else {
+            // Formata o resultado com dois dígitos.
+            const resultadoFormatado = String(resultadoFinal).padStart(2, "0");
+
+            // Escolhe uma das frases de ação.
+            const indice = randomInt(0, frasesAcoes.length);
+
+            frase = frasesAcoes[indice].replace(
+                "{X}",
+                resultadoFormatado
+            );
+        }
+
+        // Monta a resposta.
+        let mensagem = `🎲 **${resultadoFinal}**\n${frase}`;
 
         if (bonus > 0) {
-            mensagem += `\nResultado original: ${resultadoOriginal}`;
+            mensagem += `\n\nResultado original: ${resultadoOriginal}`;
             mensagem += `\nBônus aplicado: +${bonus}`;
         }
 

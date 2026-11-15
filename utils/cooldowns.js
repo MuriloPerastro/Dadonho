@@ -1,3 +1,4 @@
+
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -10,25 +11,23 @@ const caminhoArquivo = path.join(
 
 const TEMPO_ESPERA = 24 * 60 * 60 * 1000;
 
-// Lê os cooldowns salvos no arquivo.
+// Lê os cooldowns salvos.
 function lerCooldowns() {
     const conteudo = fs.readFileSync(caminhoArquivo, "utf8");
     return JSON.parse(conteudo);
 }
 
-// Verifica se o usuário pode girar e registra o novo horário.
+// Tenta realizar um giro.
 function tentarGirar(usuarioId) {
     const cooldowns = lerCooldowns();
     const agora = Date.now();
 
     const ultimoGiro = cooldowns[usuarioId];
 
-    // Se já existe um registro, verifica quanto tempo passou.
     if (ultimoGiro) {
         const tempoPassado = agora - ultimoGiro;
         const tempoRestante = TEMPO_ESPERA - tempoPassado;
 
-        // Ainda não completou 24 horas.
         if (tempoRestante > 0) {
             return {
                 permitido: false,
@@ -37,7 +36,6 @@ function tentarGirar(usuarioId) {
         }
     }
 
-    // Registra o horário atual para esse usuário.
     cooldowns[usuarioId] = agora;
 
     fs.writeFileSync(
@@ -51,6 +49,32 @@ function tentarGirar(usuarioId) {
     };
 }
 
+// Remove o cooldown de um jogador.
+function resetarCooldown(usuarioId) {
+    const cooldowns = lerCooldowns();
+
+    delete cooldowns[usuarioId];
+
+    fs.writeFileSync(
+        caminhoArquivo,
+        JSON.stringify(cooldowns, null, 4)
+    );
+}
+
+// Aplica um novo cooldown de 24 horas.
+function aplicarCooldown(usuarioId) {
+    const cooldowns = lerCooldowns();
+
+    cooldowns[usuarioId] = Date.now();
+
+    fs.writeFileSync(
+        caminhoArquivo,
+        JSON.stringify(cooldowns, null, 4)
+    );
+}
+
 module.exports = {
-    tentarGirar
+    tentarGirar,
+    resetarCooldown,
+    aplicarCooldown
 };
