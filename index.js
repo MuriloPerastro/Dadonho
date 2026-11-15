@@ -1,21 +1,40 @@
 
-// Importa as ferramentas necessárias da biblioteca discord.js.
 const {
     Client,
     GatewayIntentBits
 } = require("discord.js");
 
-// Carrega as variáveis que estão dentro do arquivo .env.
+const fs = require("node:fs");
+const path = require("node:path");
+
 require("dotenv").config();
 
-// Cria o cliente, que representa nosso bot no Discord.
+// Cria o cliente do bot.
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds
     ]
 });
 
-// Evento executado quando o bot consegue se conectar.
+// Guarda todos os comandos carregados.
+const comandos = new Map();
+
+// Encontra a pasta de comandos.
+const pastaComandos = path.join(__dirname, "comandos");
+
+// Lê os arquivos da pasta.
+const arquivos = fs.readdirSync(pastaComandos)
+    .filter(arquivo => arquivo.endsWith(".js"));
+
+// Carrega cada comando.
+for (const arquivo of arquivos) {
+    const caminho = path.join(pastaComandos, arquivo);
+    const comando = require(caminho);
+
+    comandos.set(comando.data.name, comando);
+}
+
+// Quando o bot conectar.
 client.once("ready", () => {
     console.log("--------------------------------");
     console.log("Dadonho está acordado!");
@@ -23,11 +42,41 @@ client.once("ready", () => {
     console.log("--------------------------------");
 });
 
-// Verifica se existe um token configurado.
-if (!process.env.DISCORD_TOKEN) {
-    console.error("ERRO: DISCORD_TOKEN não foi encontrado no arquivo .env.");
+// Quando alguém utilizar um comando.
+client.on("interactionCreate", async interaction => {
+
+    if (!interaction.isChatInputCommand()) return;
+
+    // Procura o comando utilizado.
+    const comando = comandos.get(interaction.commandName);
+
+    // Se não encontrar, encerra a execução.
+    if (!comando) return;
+
+    try {
+        await comando.execute(interaction);
+    } catch (erro) {
+        console.error("Erro ao executar comando:", erro);
+
+        if (interaction.replied || interaction.deferred) {
+            await interaction.followUp({
+                content: "Ocorreu um erro ao executar esse comando.",
+                ephemeral: true
+            });
+        } else {
+            await interaction.reply({
+                content: "Ocorreu um erro ao executar esse comando.",
+                ephemeral: true
+            });
+        }
+    }
+});
+
+// Verifica as configurações.
+if (!process.env.DISCORD_TOKEN || !process.env.CLIENT_ID) {
+    console.error("ERRO: Confira o arquivo .env.");
     process.exit(1);
 }
 
-// Faz o login do bot no Discord.
+// Conecta o bot.
 client.login(process.env.DISCORD_TOKEN);
