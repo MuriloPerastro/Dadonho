@@ -1,11 +1,10 @@
-const { registrar100 } = require("../utils/ranking");
+
 const { SlashCommandBuilder } = require("discord.js");
 const { randomInt } = require("node:crypto");
 
-const {
-    frasesNumericas,
-    frasesAcoes
-} = require("../utils/frases");
+const { registrar100 } = require("../utils/ranking");
+const { modoSemMemeAtivo } = require("../utils/preferencias");
+const { frasesNumericas, frasesAcoes } = require("../utils/frases");
 
 const { obterCanal } = require("../utils/configuracoes");
 const { tentarGirar } = require("../utils/cooldowns");
@@ -70,6 +69,7 @@ module.exports = {
             resultadoOriginal + bonus,
             100
         );
+
         // Registra o jogador caso o resultado final seja 100.
         if (resultadoFinal === 100) {
             const nome = interaction.member.nickname
@@ -83,37 +83,40 @@ module.exports = {
             );
         }
 
-        // Decide qual categoria de frase será utilizada.
-        // 0 = frase numérica.
-        // 1 = frase de ação.
-        const tipoFrase = randomInt(0, 2);
+        // Verifica se o jogador ativou o modo sem meme.
+        const semMeme = modoSemMemeAtivo(interaction.user.id);
 
-        let frase;
+        // Monta a mensagem inicial.
+        let mensagem = `🎲 **${resultadoFinal}**`;
 
-        // Escolhe a frase correspondente ao resultado.
-        if (tipoFrase === 0) {
-            frase = frasesNumericas[resultadoFinal - 1];
-        } else {
-            // Formata o resultado com dois dígitos.
-            const resultadoFormatado = String(resultadoFinal).padStart(2, "0");
+        // Adiciona uma frase somente se o modo sem meme estiver desligado.
+        if (!semMeme) {
+            const tipoFrase = randomInt(0, 2);
 
-            // Escolhe uma das frases de ação.
-            const indice = randomInt(0, frasesAcoes.length);
+            let frase;
 
-            frase = frasesAcoes[indice].replace(
-                "{X}",
-                resultadoFormatado
-            );
+            if (tipoFrase === 0) {
+                frase = frasesNumericas[resultadoFinal - 1];
+            } else {
+                const resultadoFormatado = String(resultadoFinal).padStart(2, "0");
+                const indice = randomInt(0, frasesAcoes.length);
+
+                frase = frasesAcoes[indice].replace(
+                    "{X}",
+                    resultadoFormatado
+                );
+            }
+
+            mensagem += `\n${frase}`;
         }
 
-        // Monta a resposta.
-        let mensagem = `🎲 **${resultadoFinal}**\n${frase}`;
-
+        // Informa o bônus aplicado, independentemente do modo.
         if (bonus > 0) {
             mensagem += `\n\nResultado original: ${resultadoOriginal}`;
             mensagem += `\nBônus aplicado: +${bonus}`;
         }
 
+        // Envia o resultado para o Discord.
         await interaction.reply({
             content: mensagem
         });

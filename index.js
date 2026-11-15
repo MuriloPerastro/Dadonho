@@ -1,4 +1,6 @@
-
+const {
+    interpretarExpressao
+} = require("./utils/parser/interpretador");
 const {
     Client,
     GatewayIntentBits
@@ -9,10 +11,11 @@ const path = require("node:path");
 
 require("dotenv").config();
 
-// Cria o cliente do bot.
 const client = new Client({
     intents: [
-        GatewayIntentBits.Guilds
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent
     ]
 });
 
@@ -77,6 +80,23 @@ if (!process.env.DISCORD_TOKEN || !process.env.CLIENT_ID) {
     console.error("ERRO: Confira o arquivo .env.");
     process.exit(1);
 }
+// Detecta expressões de dados enviadas nos servidores.
+client.on("messageCreate", async message => {
 
+    // Ignora mensagens enviadas por outros bots.
+    if (message.author.bot) return;
+
+    // Obtém o texto enviado.
+    const expressao = message.content.trim();
+
+    // Interpreta a expressão.
+    const resultado = interpretarExpressao(expressao);
+
+    // Ignora mensagens que não são expressões válidas.
+    if (!resultado.sucesso) return;
+
+    // Responde com o resultado.
+    await message.reply(resultado.mensagem);
+});
 // Conecta o bot.
 client.login(process.env.DISCORD_TOKEN);
