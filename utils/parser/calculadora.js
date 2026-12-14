@@ -13,26 +13,19 @@ function tokenizar(expressao, rolagens) {
             continue;
         }
 
+        // dado: XdY / dY / dF, com !, kh/kl/k/dh/dl/d, e ns opcional
         const dado = expressao.slice(posicao).match(
-            /^(\d*)d(\d+)(?:!(\d+)?)?(?:(kh|kl|k|dh|dl|d)(\d+))?/i
+            /^(\d*)d(\d+|F)(?:!(\d+)?)?(?:(kh|kl|k|dh|dl|d)(\d+))?(ns)?/i
         );
-        const comparacao = expressao.slice(posicao).match(/^(>>|<<)(\d+)/);
-
-        if (comparacao) {
-            tokens.push({
-                tipo: "comparacao",
-                operador: comparacao[1],
-                limite: Number(comparacao[2])
-            });
-            posicao += comparacao[0].length;
-            continue;
-        }
 
         if (dado) {
+            const ladosRaw = dado[2];
+            const lados = String(ladosRaw).toUpperCase() === "F" ? "F" : Number(ladosRaw);
             const quantidade = dado[1] === "" ? 1 : Number(dado[1]);
-            const lados = Number(dado[2]);
             const temExplosao = dado[0].includes("!");
-            const limiteExplosao = temExplosao ? (dado[3] ? Number(dado[3]) : lados) : null;
+            const limiteExplosao = temExplosao
+                ? (dado[3] ? Number(dado[3]) : (lados === "F" ? null : lados))
+                : null;
 
             let tipoSelecao = dado[4] || null;
             if (tipoSelecao === "k") tipoSelecao = "kh";
@@ -50,9 +43,9 @@ function tokenizar(expressao, rolagens) {
 
             totalDados += resultado.grupos.reduce((soma, grupo) => soma + grupo.length, 0);
 
-            let formula = `${quantidade}d${lados}`;
+            let formula = `${quantidade}d${String(ladosRaw).toLowerCase()}`;
             if (temExplosao) formula += dado[3] ? `!${dado[3]}` : "!";
-            if (dado[4]) formula += `${dado[4]}${dado[5]}`;
+            if (dado[4]) formula += `${dado[4].toLowerCase()}${dado[5]}`;
 
             rolagens.push({
                 formula,
@@ -81,16 +74,14 @@ function tokenizar(expressao, rolagens) {
             continue;
         }
 
-        throw new Error(`Caractere inválido: ${caractere}`);
+        // Texto restante (label tipo "to hit")
+        return { tokens, posicao, resto: expressao.slice(posicao) };
     }
 
-    return tokens;
+    return { tokens, posicao, resto: "" };
 }
 
-function contarSucessos(expressao, operador, limite) {
-    const rolagens = [];
-    const tokens = tokenizar(expressao, rolagens);
-
+function contarSucessos(rolagens, tokens, operador, limite) {
     if (tokens.length !== 1 || tokens[0].tipo !== "dado" || rolagens.length !== 1) {
         throw new Error("A contagem de sucessos precisa de uma única rolagem, como 4d10.");
     }
@@ -112,18 +103,10 @@ function contarSucessos(expressao, operador, limite) {
     };
 }
 
-function calcularExpressao(expressao) {
-    if (typeof expressao !== "string" || expressao.length > 100) {
-        throw new Error("Expressão muito longa ou inválida.");
-    }
-
-    const comparacao = expressao.match(/^(.+?)\s*(>>|<<)\s*(\d+)$/);
-    if (comparacao) {
-        return contarSucessos(comparacao[1].trim(), comparacao[2], Number(comparacao[3]));
-    }
-
+function avaliarTexto(expressao) {
     const rolagens = [];
-    const tokens = tokenizar(expressao, rolagens);
+    const t = tokenizar(expressao, rolagens);
+    const tokens = t.tokens;
     let posicao = 0;
 
     function expressaoSoma() {
@@ -182,28 +165,89 @@ function calcularExpressao(expressao) {
             return token.valor;
         }
 
-        if (token && token.tipo === "comparacao") {
-            posicao++;
-            const dadoAnterior = tokens[posicao - 2];
-            if (!dadoAnterior || dadoAnterior.tipo !== "dado") {
-                throw new Error("A comparação precisa vir depois de uma rolagem.");
-            }
-            const rolagem = rolagens[rolagens.length - 1];
-            return rolagem.valoresPorDado.filter(valor =>
-                token.operador === ">>" ? valor >= token.limite : valor <= token.limite
-            ).length;
-        }
-
         throw new Error("Expressão matemática inválida.");
     }
 
     if (tokens.length === 0) throw new Error("Digite uma expressão.");
 
     const resultado = expressaoSoma();
-    if (posicao < tokens.length) throw new Error("Há algo sobrando na expressão.");
+
+    if (posicao < tokens.length) {
+        throw new Error("Há algo sobrando na expressão.");
+    }
+
+    const label = (t.resto || "").trim();
+    if (label && /^[+\-*/()!<>#]/.test(label)) {
+        throw new Error("Há algo sobrando na expressão.");
+    }
+
     if (!Number.isFinite(resultado)) throw new Error("O resultado não é válido.");
 
-    return { resultado, rolagens };
+    return { resultado, rolagens, label: label || undefined };
+}
+
+function calcularUmaExpressao(expressao) {
+    const texto = expressao.trim();
+
+    // Contagem de sucessos: 10d6 >> 4 / 10d6 << 3
+    const sucesso = texto.match(/^(.+?)\s*(>>|<<)\s*(\d+)\s*$/);
+    if (sucesso) {
+        const rolagens = [];
+        const t = tokenizar(sucesso[1].trim(), rolagens);
+        if (t.resto.trim()) throw new Error("Expressão inválida.");
+        return contarSucessos(rolagens, t.tokens, sucesso[2], Number(sucesso[3]));
+    }
+
+    // Comparação simples: d20+5 >= 15
+    const cmp = texto.match(/^(.+?)\s*(>=|<=|==|!=|<>|=|>|<)\s*(.+)$/);
+    if (cmp) {
+        const esquerda = avaliarTexto(cmp[1].trim());
+        const direita = avaliarTexto(cmp[3].trim());
+        if (direita.rolagens.length > 0) {
+            // permite, mas raro; só usamos o valor
+        }
+        const op = cmp[2];
+        let ok = false;
+        if (op === "<") ok = esquerda.resultado < direita.resultado;
+        else if (op === ">") ok = esquerda.resultado > direita.resultado;
+        else if (op === "<=") ok = esquerda.resultado <= direita.resultado;
+        else if (op === ">=") ok = esquerda.resultado >= direita.resultado;
+        else if (op === "==" || op === "=") ok = esquerda.resultado === direita.resultado;
+        else if (op === "!=" || op === "<>") ok = esquerda.resultado !== direita.resultado;
+
+        return {
+            resultado: esquerda.resultado,
+            rolagens: [...esquerda.rolagens, ...direita.rolagens],
+            comparacaoSimples: { operador: op, direita: direita.resultado, sucesso: ok }
+        };
+    }
+
+    return avaliarTexto(texto);
+}
+
+function calcularExpressao(expressao) {
+    if (typeof expressao !== "string" || expressao.length > 300) {
+        throw new Error("Expressão muito longa ou inválida.");
+    }
+
+    const texto = expressao.trim();
+
+    // Repetição: N#expressao (ex: 6#4d6kh3)
+    const repeticao = texto.match(/^(\d+)\s*#\s*(.+)$/s);
+    if (repeticao) {
+        const vezes = Number(repeticao[1]);
+        if (!Number.isInteger(vezes) || vezes < 1 || vezes > 20) {
+            throw new Error("A repetição deve ser entre 1 e 20 (ex: 6#4d6).");
+        }
+        const expr = repeticao[2].trim();
+        const resultados = [];
+        for (let i = 0; i < vezes; i++) {
+            resultados.push(calcularUmaExpressao(expr));
+        }
+        return { repeticoes: resultados, vezes, expressao: expr };
+    }
+
+    return calcularUmaExpressao(texto);
 }
 
 module.exports = { calcularExpressao };

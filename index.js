@@ -1,17 +1,12 @@
-﻿const {
-    interpretarExpressao
-} = require("./utils/parser/interpretador");
-const {
-    Client,
-    GatewayIntentBits
-} = require("discord.js");
-
+﻿const { interpretarExpressao } = require("./utils/parser/interpretador");
+const { Client, GatewayIntentBits } = require("discord.js");
 const fs = require("node:fs");
 const path = require("node:path");
 
 require("dotenv").config();
 
 const { obterCanal } = require("./utils/configuracoes");
+const { executarGiro } = require("./utils/giro");
 
 const client = new Client({
     intents: [
@@ -24,8 +19,7 @@ const client = new Client({
 // Carrega os comandos da pasta /comandos.
 const comandos = new Map();
 const pastaComandos = path.join(__dirname, "comandos");
-const arquivos = fs.readdirSync(pastaComandos)
-    .filter(arquivo => arquivo.endsWith(".js"));
+const arquivos = fs.readdirSync(pastaComandos).filter(arquivo => arquivo.endsWith(".js"));
 
 for (const arquivo of arquivos) {
     const caminho = path.join(pastaComandos, arquivo);
@@ -72,20 +66,102 @@ client.on("interactionCreate", async interaction => {
     }
 });
 
-// Interpreta expressões de dados enviadas como mensagem.
+function extrairExpressoesInline(texto) {
+    const encontrados = [];
+    const regex = /\[([^\]\n]+)\]/g;
+    let m;
+    while ((m = regex.exec(texto)) !== null) {
+        encontrados.push(m[1].trim());
+    }
+    return encontrados;
+}
+
+function normalizarConteudo(message) {
+    let texto = message.content || "";
+    if (message.client?.user) {
+        const id = message.client.user.id;
+        texto = texto.replace(new RegExp(`<@!?${id}>`, "g"), " ").trim();
+    }
+    return texto.trim();
+}
+
+function deveResponderNoCanal(message) {
+    const canalConfigurado = obterCanal(message.guild.id);
+    if (!canalConfigurado) return false;
+    return message.channelId === canalConfigurado;
+}
+
+function ehGatilhoGirar(texto) {
+    const t = texto
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "")
+        .replace(/[!?.,"'`~]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    return (
+        t === "girar" ||
+        t === "girar dado" ||
+        t === "bora jogar" ||
+        t === "bora girar" ||
+        t === "girar dadonho" ||
+        t === "rola dadonho" ||
+        t === "roda dadonho"
+    );
+}
+
 client.on("messageCreate", async message => {
     if (message.author.bot) return;
     if (!message.guild) return;
+    if (!deveResponderNoCanal(message)) return;
 
-    // Responde rolagens apenas no canal configurado do servidor.
-    const canalConfigurado = obterCanal(message.guild.id);
-    if (canalConfigurado && message.channelId !== canalConfigurado) return;
-    if (!canalConfigurado) return;
+    const texto = normalizarConteudo(message);
+    if (!texto) return;
 
-    const expressao = message.content.trim();
-    if (!expressao) return;
+    // Gatilhos do giro (sem /girar) no canal configurado
+    if (ehGatilhoGirar(texto)) {
+        try {
+            await executarGiro({
+                guildId: message.guild.id,
+                channelId: message.channelId,
+                user: message.author,
+                member: message.member,
+                responderEphemeral: (content) => message.reply({ content, allowedMentions: { parse: [] } }),
+                responder: (content, opts = {}) => message.reply({ content, ...opts })
+            });
+        } catch (erro) {
+            console.error("Erro ao executar giro por mensagem:", erro);
+        }
+        return;
+    }
 
-    const resultado = interpretarExpressao(expressao);
+    // Inline rolls: "texto [2d6+1] mais texto [d20]"
+    const inline = extrairExpressoesInline(texto);
+    if (inline.length > 0) {
+        const respostas = [];
+        for (const expr of inline.slice(0, 5)) {
+            const r = interpretarExpressao(expr);
+            if (r.sucesso) respostas.push(r.mensagem);
+        }
+        if (respostas.length > 0) {
+            try {
+                await message.reply(respostas.join("\n\n"));
+            } catch (erro) {
+                console.error("Erro ao responder rolagem inline:", erro);
+            }
+        }
+        return;
+    }
+
+    // Rolagem direta no estilo Rollem: "d20", "1d20+5 to hit", "6#4d6kh3"
+    // Também aceita prefixo "r" para matemática/rolagem (ex: r204+434-23, r d20+5)
+    const pareceMathR = /^r\s*[-+(\d]/i.test(texto);
+    const pareceRolagem = /^(\d+\s*#\s*)?(\d*)d(\d+|f)\b/i.test(texto) || pareceMathR;
+    if (!pareceRolagem) return;
+
+    const expr = pareceMathR ? texto.replace(/^r\s*/i, "").trim() : texto;
+    const resultado = interpretarExpressao(expr);
     if (!resultado.sucesso) return;
 
     try {
@@ -102,3 +178,4 @@ if (!process.env.DISCORD_TOKEN || !process.env.CLIENT_ID) {
 }
 
 client.login(process.env.DISCORD_TOKEN);
+

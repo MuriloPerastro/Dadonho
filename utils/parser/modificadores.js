@@ -1,5 +1,11 @@
 ﻿const { rolarDados } = require("./rolador");
 
+function rolarFate() {
+    const mapa = [-1, -1, 0, 0, 1, 1];
+    const idx = Math.floor(Math.random() * mapa.length);
+    return mapa[idx];
+}
+
 function rolarDadosModificados(
     quantidade,
     lados,
@@ -12,7 +18,8 @@ function rolarDadosModificados(
         throw new Error("A quantidade de dados deve estar entre 1 e 100.");
     }
 
-    if (!Number.isInteger(lados) || lados < 1 || lados > 1000) {
+    const isFate = lados === "F" || lados === "f";
+    if (!isFate && (!Number.isInteger(lados) || lados < 1 || lados > 1000)) {
         throw new Error("O dado precisa ter entre 1 e 1000 lados.");
     }
 
@@ -34,11 +41,11 @@ function rolarDadosModificados(
 
     for (let i = 0; i < quantidade; i++) {
         const grupo = [];
-        let resultado = rolarDados(1, lados).resultados[0];
+        let resultado = isFate ? rolarFate() : rolarDados(1, lados).resultados[0];
         grupo.push(resultado);
         totalRolagens++;
 
-        while (limiteExplosao !== null && resultado >= limiteExplosao) {
+        while (!isFate && limiteExplosao !== null && resultado >= limiteExplosao) {
             if (totalRolagens >= limiteTotal) {
                 throw new Error("A rolagem ultrapassou o limite de 100 dados.");
             }
