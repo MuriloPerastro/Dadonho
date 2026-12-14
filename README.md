@@ -12,23 +12,21 @@ Bot de Discord para rolagens de dados no chat e para um giro diário de 1 a 1000
 ### Rolagens no chat
 No canal configurado, o Dadonho lê as mensagens e responde quando encontra uma rolagem (as mensagens normais são ignoradas).
 
-**Exemplos:**
-- `d20` / `2d6` — rola dados
-- `1d20+5` / `2d6-1` — rolagens com modificadores
-- `d20+5 to hit` — rolagem com rótulo
-- `4d6kh3` — rola 4d6 e mantém os 3 maiores
-- `4d6kl2` — mantém os 2 menores
-- `2d20dl1` — descarta o menor
-- `4d6d1` — descarta o menor (atalho)
-- `1d20!` — dado explosivo (rola novamente ao tirar o máximo)
-- `1d6!5` — explode a partir de 5
-- `6#4d6kh3` — repete a rolagem várias vezes
-- `4d10>>8` — conta sucessos (quantos resultados >= 8)
-- `10d6<<3` — conta resultados menores/iguais a 3
-- `d20+5 >= 15` — comparação (sucesso/falha)
-- `4dF` — dado Fate/Fudge
-- `ataque [d20+5] dano [2d6+3]` — rolagens inline na mesma mensagem
-- `r204+434-23` — cálculo rápido (também suporta `+ - * /` e parênteses)
+| Tipo | Exemplo | O que faz |
+|---|---|---|
+| Rolagem básica | `d20`, `2d6` | Rola dados |
+| Modificadores | `1d20+5`, `2d6-1` | Soma/subtrai ao resultado |
+| Rótulo | `d20+5 to hit` | Mantém um rótulo no resultado |
+| Manter maiores | `4d6kh3` | Rola 4d6 e mantém os 3 maiores |
+| Manter menores | `4d6kl2` | Mantém os 2 menores |
+| Descartar | `2d20dl1`, `4d6d1` | Descarta o(s) menor(es) |
+| Explosão | `1d20!`, `1d6!5` | Rola de novo ao atingir o limite |
+| Repetição | `6#4d6kh3` | Repete a rolagem várias vezes |
+| Sucessos | `4d10>>8` | Conta quantos dados passaram do limite |
+| Comparação | `d20+5 >= 15` | Retorna sucesso/falha |
+| Fate/Fudge | `4dF` | Rola dados Fate (-1, 0, +1) |
+| Inline | `ataque [d20+5] dano [2d6+3]` | Várias rolagens na mesma mensagem |
+| Cálculo | `r204+434-23` | Cálculo rápido (`+ - * /` e parênteses) |
 
 ### Giro diário (1 a 1000)
 - Sorteia um número de **1 a 1000**.

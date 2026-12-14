@@ -27,7 +27,7 @@ function escolherFrase(resultado) {
     }
 
     const indice = randomInt(0, frasesAcoes.length);
-    return frasesAcoes[indice].replaceAll("{X}", String(resultado));
+    return frasesAcoes[indice].replaceAll("{X}", `\`${resultado}\``);
 }
 
 async function executarGiro({ guildId, channelId, user, member, responder, responderEphemeral }) {
@@ -62,19 +62,19 @@ async function executarGiro({ guildId, channelId, user, member, responder, respo
     if (resultadoFinal === MAXIMO) {
         mensagem = "@everyone ELE CONSEGUIU ELE *CONSEGUIUUUUUU ARROTO E MORRE*";
         if (bonus > 0) {
-            mensagem += `\n\nResultado: **${resultadoFinal}** (original: ${resultadoOriginal}, bônus: +${bonus})`;
+            mensagem += `\n\nResultado: \`${resultadoFinal}\` (original: ${resultadoOriginal}, bônus: +${bonus})`;
         } else {
-            mensagem += `\n\nResultado: **${resultadoFinal}**`;
+            mensagem += `\n\nResultado: \`${resultadoFinal}\``;
         }
     } else {
         if (!semMeme) {
-            mensagem = `${escolherFrase(resultadoFinal)}\n\nResultado: **${resultadoFinal}**`;
+            mensagem = escolherFrase(resultadoFinal);
         } else {
-            mensagem = `Resultado: **${resultadoFinal}**`;
+            mensagem = `\`${resultadoFinal}\``;
         }
 
         if (bonus > 0) {
-            mensagem += ` (original: ${resultadoOriginal}, bônus: +${bonus})`;
+            mensagem += `\n-# Original: ${resultadoOriginal} | Bônus: +${bonus} | Total: ${resultadoFinal}`;
         }
     }
 
@@ -82,3 +82,4 @@ async function executarGiro({ guildId, channelId, user, member, responder, respo
 }
 
 module.exports = { executarGiro, MAXIMO };
+

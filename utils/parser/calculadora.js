@@ -49,6 +49,7 @@ function tokenizar(expressao, rolagens) {
 
             rolagens.push({
                 formula,
+                lados,
                 grupos: resultado.grupos,
                 valoresPorDado: resultado.valoresPorDado,
                 mantidos: resultado.mantidos,
@@ -218,11 +219,12 @@ function calcularUmaExpressao(expressao) {
         return {
             resultado: esquerda.resultado,
             rolagens: [...esquerda.rolagens, ...direita.rolagens],
-            comparacaoSimples: { operador: op, direita: direita.resultado, sucesso: ok }
+            comparacaoSimples: { operador: op, direita: direita.resultado, sucesso: ok },
+            expressao: texto
         };
     }
 
-    return avaliarTexto(texto);
+    const r = avaliarTexto(texto); r.expressao = texto; return r;
 }
 
 function calcularExpressao(expressao) {
@@ -251,3 +253,5 @@ function calcularExpressao(expressao) {
 }
 
 module.exports = { calcularExpressao };
+
+
