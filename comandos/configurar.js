@@ -31,7 +31,7 @@ module.exports = {
         salvarCanal(interaction.guildId, canal.id);
 
         await interaction.reply({
-            content: `✅ Canal de rolagens configurado: ${canal}.`,
+            content: `Canal de rolagens configurado: ${canal}.`,
             ephemeral: true
         });
     }

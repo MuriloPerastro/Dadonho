@@ -4,7 +4,7 @@ const { obterRanking } = require("../utils/ranking");
 module.exports = {
     data: new SlashCommandBuilder()
         .setName("rank")
-        .setDescription("Mostra o ranking dos jogadores que tiraram 100."),
+        .setDescription("Mostra o ranking dos jogadores que chegaram em 1000."),
 
     async execute(interaction) {
         if (!interaction.guildId) {
@@ -18,17 +18,17 @@ module.exports = {
 
         if (jogadores.length === 0) {
             return interaction.reply({
-                content: "Ainda ninguém conseguiu tirar 100. Que tristeza.",
+                content: "Ainda ninguém conseguiu chegar em 1000. Que tristeza.",
                 ephemeral: true
             });
         }
 
         const melhores = jogadores.slice(0, 10);
         const lista = melhores.map((jogador, indice) =>
-            `**${indice + 1}º** <@${jogador.usuarioId}> — **${jogador.total}x 100**`
+            `**${indice + 1}.** <@${jogador.usuarioId}> - **${jogador.total}x 1000**`
         );
 
-        const mensagem = `🏆 **RANKING DO DADONHO**\n\n${lista.join("\n")}`;
+        const mensagem = `**RANKING DO DADONHO**\n\n${lista.join("\n")}`;
         await interaction.reply({ content: mensagem });
     }
 };

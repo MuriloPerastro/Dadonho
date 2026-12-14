@@ -26,7 +26,7 @@ function salvarRanking(rankings) {
     fs.writeFileSync(caminhoArquivo, JSON.stringify(rankings, null, 4), "utf8");
 }
 
-function registrar100(guildId, usuarioId, nome) {
+function registrarRecorde(guildId, usuarioId, nome) {
     const rankings = lerRanking();
 
     if (!rankings[guildId] || typeof rankings[guildId] !== "object") {
@@ -37,14 +37,14 @@ function registrar100(guildId, usuarioId, nome) {
         rankings[guildId][usuarioId] = {
             nome,
             total: 0,
-            ultimo100: null
+            ultimoRecorde: null
         };
     }
 
     const jogador = rankings[guildId][usuarioId];
     jogador.nome = nome;
     jogador.total = (Number(jogador.total) || 0) + 1;
-    jogador.ultimo100 = Date.now();
+    jogador.ultimoRecorde = Date.now();
 
     salvarRanking(rankings);
 }
@@ -58,15 +58,16 @@ function obterRanking(guildId) {
             usuarioId,
             nome: dados?.nome || "Jogador",
             total: Number(dados?.total) || 0,
-            ultimo100: dados?.ultimo100 || null
+            ultimoRecorde: dados?.ultimoRecorde || dados?.ultimo100 || null
         }))
         .sort((a, b) => {
             if (b.total !== a.total) return b.total - a.total;
-            return (b.ultimo100 || 0) - (a.ultimo100 || 0);
+            return (b.ultimoRecorde || 0) - (a.ultimoRecorde || 0);
         });
 }
 
 module.exports = {
-    registrar100,
+    registrarRecorde,
+    registrar100: registrarRecorde,
     obterRanking
 };

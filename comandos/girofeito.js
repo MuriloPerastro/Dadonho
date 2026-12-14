@@ -22,7 +22,7 @@ module.exports = {
         aplicarCooldown(usuario.id);
 
         await interaction.reply({
-            content: `⏳ ${usuario} agora precisa esperar 24 horas para girar novamente.`,
+            content: `${usuario} agora precisa esperar 24 horas para girar novamente.`,
             ephemeral: true
         });
     }

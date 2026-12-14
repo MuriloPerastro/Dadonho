@@ -22,7 +22,7 @@ module.exports = {
         resetarCooldown(usuario.id);
 
         await interaction.reply({
-            content: `✅ O cooldown de ${usuario} foi removido. Ele já pode girar novamente.`,
+            content: `O cooldown de ${usuario} foi removido. Ele já pode girar novamente.`,
             ephemeral: true
         });
     }

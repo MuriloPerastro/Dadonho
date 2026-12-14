@@ -1,14 +1,15 @@
 ﻿const { SlashCommandBuilder } = require("discord.js");
 const { randomInt } = require("node:crypto");
 
-const { registrar100 } = require("../utils/ranking");
+const { registrarRecorde } = require("../utils/ranking");
 const { modoSemMemeAtivo } = require("../utils/preferencias");
 const { frasesNumericas, frasesAcoes } = require("../utils/frases");
 const { obterCanal } = require("../utils/configuracoes");
 const { tentarGirar } = require("../utils/cooldowns");
 const { calcularBonus } = require("../utils/bonus");
 
-// Formata milissegundos em horas, minutos e segundos.
+const MAXIMO = 1000;
+
 function formatarTempo(milissegundos) {
     const segundosTotais = Math.max(0, Math.ceil(milissegundos / 1000));
     const horas = Math.floor(segundosTotais / 3600);
@@ -17,10 +18,23 @@ function formatarTempo(milissegundos) {
     return `${horas}h ${minutos}min ${segundos}s`;
 }
 
+function escolherFrase(resultado) {
+    const fraseNumero = frasesNumericas[String(resultado)];
+    const temNumero = typeof fraseNumero === "string" && fraseNumero.length > 0;
+
+    // Se existir frase específica do número, 50% de chance de usar ela.
+    if (temNumero && randomInt(0, 2) === 0) {
+        return fraseNumero;
+    }
+
+    const indice = randomInt(0, frasesAcoes.length);
+    return frasesAcoes[indice].replaceAll("{X}", String(resultado));
+}
+
 module.exports = {
     data: new SlashCommandBuilder()
         .setName("girar")
-        .setDescription("Gira o Dadonho e recebe um resultado de 1 a 100."),
+        .setDescription("Gira o Dadonho e recebe um resultado de 1 a 1000."),
 
     async execute(interaction) {
         if (!interaction.guildId) {
@@ -35,7 +49,7 @@ module.exports = {
 
         if (!canalConfigurado) {
             return interaction.reply({
-                content: "Você precisa configurar meu canal primeiro usando `/configurar`.",
+                content: "Você precisa configurar meu canal primeiro usando /configurar.",
                 ephemeral: true
             });
         }
@@ -51,46 +65,49 @@ module.exports = {
         if (!cooldown.permitido) {
             const tempo = formatarTempo(cooldown.restante);
             return interaction.reply({
-                content: `Calma lá! Você precisa esperar **${tempo}** para girar novamente.`,
+                content: `Calma lá. Você precisa esperar **${tempo}** para girar novamente.`,
                 ephemeral: true
             });
         }
 
-        const resultadoOriginal = randomInt(1, 101);
+        const resultadoOriginal = randomInt(1, MAXIMO + 1);
         const bonus = calcularBonus(servidorId, interaction.member);
-        const resultadoFinal = Math.min(resultadoOriginal + bonus, 100);
+        const resultadoFinal = Math.min(resultadoOriginal + bonus, MAXIMO);
 
-        if (resultadoFinal === 100) {
+        if (resultadoFinal === MAXIMO) {
             const nome = interaction.member?.nickname
                 || interaction.user.globalName
                 || interaction.user.username;
 
-            registrar100(servidorId, interaction.user.id, nome);
+            registrarRecorde(servidorId, interaction.user.id, nome);
         }
 
         const semMeme = modoSemMemeAtivo(interaction.user.id);
-        let mensagem = `🎲 **${resultadoFinal}**`;
 
-        if (!semMeme) {
-            const tipoFrase = randomInt(0, 2);
-            let frase;
-
-            if (tipoFrase === 0) {
-                frase = frasesNumericas[resultadoFinal - 1] || "Resultado registrado.";
+        let mensagem;
+        if (resultadoFinal === MAXIMO) {
+            mensagem = "@everyone ELE CONSEGUIU ELE *CONSEGUIUUUUUU ARROTO E MORRE*";
+            if (bonus > 0) {
+                mensagem += `\n\nResultado: **${resultadoFinal}** (original: ${resultadoOriginal}, bônus: +${bonus})`;
             } else {
-                const resultadoFormatado = String(resultadoFinal).padStart(2, "0");
-                const indice = randomInt(0, frasesAcoes.length);
-                frase = (frasesAcoes[indice] || "Hoje saiu {X}.").replace("{X}", resultadoFormatado);
+                mensagem += `\n\nResultado: **${resultadoFinal}**`;
+            }
+        } else {
+            mensagem = `**${resultadoFinal}**`;
+
+            if (!semMeme) {
+                mensagem += `\n${escolherFrase(resultadoFinal)}`;
             }
 
-            mensagem += `\n${frase}`;
+            if (bonus > 0) {
+                mensagem += `\n\nResultado original: ${resultadoOriginal}`;
+                mensagem += `\nBônus aplicado: +${bonus}`;
+            }
         }
 
-        if (bonus > 0) {
-            mensagem += `\n\nResultado original: ${resultadoOriginal}`;
-            mensagem += `\nBônus aplicado: +${bonus}`;
-        }
-
-        await interaction.reply({ content: mensagem });
+        await interaction.reply({
+            content: mensagem,
+            allowedMentions: { parse: ["everyone"] }
+        });
     }
 };

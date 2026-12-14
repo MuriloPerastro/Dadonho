@@ -11,6 +11,8 @@ const path = require("node:path");
 
 require("dotenv").config();
 
+const { obterCanal } = require("./utils/configuracoes");
+
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
@@ -74,6 +76,11 @@ client.on("interactionCreate", async interaction => {
 client.on("messageCreate", async message => {
     if (message.author.bot) return;
     if (!message.guild) return;
+
+    // Responde rolagens apenas no canal configurado do servidor.
+    const canalConfigurado = obterCanal(message.guild.id);
+    if (canalConfigurado && message.channelId !== canalConfigurado) return;
+    if (!canalConfigurado) return;
 
     const expressao = message.content.trim();
     if (!expressao) return;

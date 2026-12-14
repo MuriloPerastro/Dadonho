@@ -40,7 +40,7 @@ module.exports = {
                         .setName("valor")
                         .setDescription("Valor do bônus.")
                         .setMinValue(1)
-                        .setMaxValue(99)
+                        .setMaxValue(999)
                         .setRequired(true)
                 )
         )
@@ -75,7 +75,7 @@ module.exports = {
         if (acao === "ativar") {
             definirBonusAtivo(servidorId, true);
             return interaction.reply({
-                content: "✅ Os bônus por cargo foram ativados.",
+                content: "Os bônus por cargo foram ativados.",
                 ephemeral: true
             });
         }
@@ -83,7 +83,7 @@ module.exports = {
         if (acao === "desativar") {
             definirBonusAtivo(servidorId, false);
             return interaction.reply({
-                content: "⛔ Os bônus por cargo foram desativados.",
+                content: "Os bônus por cargo foram desativados.",
                 ephemeral: true
             });
         }
@@ -95,7 +95,7 @@ module.exports = {
             definirBonusCargo(servidorId, cargo.id, valor);
 
             return interaction.reply({
-                content: `✅ O cargo ${cargo} agora concede **+${valor}** de bônus.`,
+                content: `O cargo ${cargo} agora concede **+${valor}** de bônus.`,
                 ephemeral: true
             });
         }
@@ -105,7 +105,7 @@ module.exports = {
             removerBonusCargo(servidorId, cargo.id);
 
             return interaction.reply({
-                content: `🗑️ O bônus do cargo ${cargo} foi removido.`,
+                content: `O bônus do cargo ${cargo} foi removido.`,
                 ephemeral: true
             });
         }

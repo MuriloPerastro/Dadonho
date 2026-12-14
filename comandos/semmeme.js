@@ -11,8 +11,8 @@ module.exports = {
 
         await interaction.reply({
             content: ativo
-                ? "🔇 Modo sem meme ativado. Agora só números, sem gracinha."
-                : "🎭 Modo sem meme desativado. O Dadonho voltou a falar besteira!",
+                ? "Modo sem meme ativado. Agora só números, sem gracinha."
+                : "Modo sem meme desativado. O Dadonho voltou a falar besteira!",
             ephemeral: true
         });
     }
