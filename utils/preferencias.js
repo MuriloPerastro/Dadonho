@@ -1,43 +1,41 @@
-
-const fs = require("node:fs");
+﻿const fs = require("node:fs");
 const path = require("node:path");
 
-const caminhoArquivo = path.join(
-    __dirname,
-    "..",
-    "dados",
-    "preferencias.json"
-);
+const caminhoArquivo = path.join(__dirname, "..", "dados", "preferencias.json");
 
-// Lê as preferências dos jogadores.
-function lerPreferencias() {
-    const conteudo = fs.readFileSync(caminhoArquivo, "utf8");
-    return JSON.parse(conteudo);
+function garantirArquivo() {
+    const dir = path.dirname(caminhoArquivo);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    if (!fs.existsSync(caminhoArquivo)) fs.writeFileSync(caminhoArquivo, "{}", "utf8");
 }
 
-// Verifica se o jogador ativou o modo sem meme.
+function lerPreferencias() {
+    garantirArquivo();
+    try {
+        const conteudo = fs.readFileSync(caminhoArquivo, "utf8").trim();
+        if (!conteudo) return {};
+        const dados = JSON.parse(conteudo);
+        return dados && typeof dados === "object" ? dados : {};
+    } catch {
+        return {};
+    }
+}
+
+function salvarPreferencias(preferencias) {
+    garantirArquivo();
+    fs.writeFileSync(caminhoArquivo, JSON.stringify(preferencias, null, 4), "utf8");
+}
+
 function modoSemMemeAtivo(usuarioId) {
     const preferencias = lerPreferencias();
-
     return preferencias[usuarioId]?.semMeme === true;
 }
 
-// Ativa ou desativa o modo sem meme.
 function alternarModoSemMeme(usuarioId) {
     const preferencias = lerPreferencias();
-
-    if (!preferencias[usuarioId]) {
-        preferencias[usuarioId] = {};
-    }
-
-    preferencias[usuarioId].semMeme =
-        !preferencias[usuarioId].semMeme;
-
-    fs.writeFileSync(
-        caminhoArquivo,
-        JSON.stringify(preferencias, null, 4)
-    );
-
+    if (!preferencias[usuarioId]) preferencias[usuarioId] = {};
+    preferencias[usuarioId].semMeme = !preferencias[usuarioId].semMeme;
+    salvarPreferencias(preferencias);
     return preferencias[usuarioId].semMeme;
 }
 

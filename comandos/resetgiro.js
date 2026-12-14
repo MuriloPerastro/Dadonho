@@ -1,5 +1,4 @@
-
-const {
+﻿const {
     SlashCommandBuilder,
     PermissionFlagsBits
 } = require("discord.js");
@@ -19,12 +18,11 @@ module.exports = {
         ),
 
     async execute(interaction) {
-        const usuario = interaction.options.getUser("usuario");
-
+        const usuario = interaction.options.getUser("usuario", true);
         resetarCooldown(usuario.id);
 
         await interaction.reply({
-            content: `🎲 O cooldown de ${usuario} foi removido. Ele já pode girar novamente!`,
+            content: `✅ O cooldown de ${usuario} foi removido. Ele já pode girar novamente.`,
             ephemeral: true
         });
     }

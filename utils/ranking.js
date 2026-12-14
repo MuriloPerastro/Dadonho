@@ -1,64 +1,69 @@
-
-const fs = require("node:fs");
+﻿const fs = require("node:fs");
 const path = require("node:path");
 
-const caminhoArquivo = path.join(
-    __dirname,
-    "..",
-    "dados",
-    "ranking.json"
-);
+const caminhoArquivo = path.join(__dirname, "..", "dados", "ranking.json");
 
-// Lê os rankings salvos.
-function lerRanking() {
-    const conteudo = fs.readFileSync(caminhoArquivo, "utf8");
-    return JSON.parse(conteudo);
+function garantirArquivo() {
+    const dir = path.dirname(caminhoArquivo);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    if (!fs.existsSync(caminhoArquivo)) fs.writeFileSync(caminhoArquivo, "{}", "utf8");
 }
 
-// Registra um resultado de 100.
+function lerRanking() {
+    garantirArquivo();
+    try {
+        const conteudo = fs.readFileSync(caminhoArquivo, "utf8").trim();
+        if (!conteudo) return {};
+        const dados = JSON.parse(conteudo);
+        return dados && typeof dados === "object" ? dados : {};
+    } catch {
+        return {};
+    }
+}
+
+function salvarRanking(rankings) {
+    garantirArquivo();
+    fs.writeFileSync(caminhoArquivo, JSON.stringify(rankings, null, 4), "utf8");
+}
+
 function registrar100(guildId, usuarioId, nome) {
     const rankings = lerRanking();
 
-    // Cria o ranking do servidor, caso ainda não exista.
-    if (!rankings[guildId]) {
+    if (!rankings[guildId] || typeof rankings[guildId] !== "object") {
         rankings[guildId] = {};
     }
 
-    // Cria o registro do jogador, caso seja a primeira vez.
     if (!rankings[guildId][usuarioId]) {
         rankings[guildId][usuarioId] = {
-            nome: nome,
+            nome,
             total: 0,
             ultimo100: null
         };
     }
 
     const jogador = rankings[guildId][usuarioId];
-
-    // Atualiza os dados do jogador.
     jogador.nome = nome;
-    jogador.total += 1;
+    jogador.total = (Number(jogador.total) || 0) + 1;
     jogador.ultimo100 = Date.now();
 
-    // Salva o arquivo atualizado.
-    fs.writeFileSync(
-        caminhoArquivo,
-        JSON.stringify(rankings, null, 4)
-    );
+    salvarRanking(rankings);
 }
 
-// Retorna os jogadores de um servidor em ordem decrescente.
 function obterRanking(guildId) {
     const rankings = lerRanking();
-
     const jogadores = Object.entries(rankings[guildId] || {});
 
     return jogadores
         .map(([usuarioId, dados]) => ({
             usuarioId,
-            ...dados
+            nome: dados?.nome || "Jogador",
+            total: Number(dados?.total) || 0,
+            ultimo100: dados?.ultimo100 || null
         }))
-        .sort((a, b) => b.total - a.total);
+        .sort((a, b) => {
+            if (b.total !== a.total) return b.total - a.total;
+            return (b.ultimo100 || 0) - (a.ultimo100 || 0);
+        });
 }
 
 module.exports = {

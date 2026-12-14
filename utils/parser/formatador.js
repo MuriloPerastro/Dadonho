@@ -1,7 +1,5 @@
-
-function formatarResultado(resultado) {
+﻿function formatarResultado(resultado) {
     const dados = resultado.resultados.join(", ");
-
     return [
         `Rolagem: ${resultado.quantidade}d${resultado.lados}`,
         `Dados: [${dados}]`,
@@ -9,6 +7,4 @@ function formatarResultado(resultado) {
     ].join("\n");
 }
 
-module.exports = {
-    formatarResultado
-};
+module.exports = { formatarResultado };

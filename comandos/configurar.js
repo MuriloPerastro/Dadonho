@@ -1,11 +1,9 @@
-
-const {
+﻿const {
     SlashCommandBuilder,
     PermissionFlagsBits,
     ChannelType
 } = require("discord.js");
 
-// Importa a função responsável por salvar o canal.
 const { salvarCanal } = require("../utils/configuracoes");
 
 module.exports = {
@@ -22,15 +20,18 @@ module.exports = {
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
     async execute(interaction) {
+        if (!interaction.guildId) {
+            return interaction.reply({
+                content: "Esse comando só pode ser usado em servidores.",
+                ephemeral: true
+            });
+        }
 
-        const canal = interaction.options.getChannel("canal");
-
-        const servidorId = interaction.guildId;
-
-        salvarCanal(servidorId, canal.id);
+        const canal = interaction.options.getChannel("canal", true);
+        salvarCanal(interaction.guildId, canal.id);
 
         await interaction.reply({
-            content: `🎲 Canal de rolagens configurado: ${canal}.`,
+            content: `✅ Canal de rolagens configurado: ${canal}.`,
             ephemeral: true
         });
     }

@@ -1,5 +1,4 @@
-
-const {
+﻿const {
     SlashCommandBuilder,
     PermissionFlagsBits
 } = require("discord.js");
@@ -19,12 +18,11 @@ module.exports = {
         ),
 
     async execute(interaction) {
-        const usuario = interaction.options.getUser("usuario");
-
+        const usuario = interaction.options.getUser("usuario", true);
         aplicarCooldown(usuario.id);
 
         await interaction.reply({
-            content: `🔒 ${usuario} agora precisa esperar 24 horas para girar novamente.`,
+            content: `⏳ ${usuario} agora precisa esperar 24 horas para girar novamente.`,
             ephemeral: true
         });
     }

@@ -1,4 +1,4 @@
-const {
+﻿const {
     interpretarExpressao
 } = require("./utils/parser/interpretador");
 const {
@@ -19,84 +19,79 @@ const client = new Client({
     ]
 });
 
-// Guarda todos os comandos carregados.
+// Carrega os comandos da pasta /comandos.
 const comandos = new Map();
-
-// Encontra a pasta de comandos.
 const pastaComandos = path.join(__dirname, "comandos");
-
-// Lê os arquivos da pasta.
 const arquivos = fs.readdirSync(pastaComandos)
     .filter(arquivo => arquivo.endsWith(".js"));
 
-// Carrega cada comando.
 for (const arquivo of arquivos) {
     const caminho = path.join(pastaComandos, arquivo);
     const comando = require(caminho);
 
+    if (!comando?.data?.name || typeof comando.execute !== "function") {
+        console.warn(`[aviso] Comando ignorado em ${arquivo}: formato inválido.`);
+        continue;
+    }
+
     comandos.set(comando.data.name, comando);
 }
 
-// Quando o bot conectar.
 client.once("ready", () => {
     console.log("--------------------------------");
     console.log("Dadonho está acordado!");
     console.log(`Logado como: ${client.user.tag}`);
+    console.log(`Comandos carregados: ${comandos.size}`);
     console.log("--------------------------------");
 });
 
-// Quando alguém utilizar um comando.
+// Trata slash commands.
 client.on("interactionCreate", async interaction => {
-
     if (!interaction.isChatInputCommand()) return;
 
-    // Procura o comando utilizado.
     const comando = comandos.get(interaction.commandName);
-
-    // Se não encontrar, encerra a execução.
     if (!comando) return;
 
     try {
         await comando.execute(interaction);
     } catch (erro) {
-        console.error("Erro ao executar comando:", erro);
+        console.error(`Erro ao executar /${interaction.commandName}:`, erro);
+
+        const resposta = {
+            content: "Ocorreu um erro ao executar esse comando.",
+            ephemeral: true
+        };
 
         if (interaction.replied || interaction.deferred) {
-            await interaction.followUp({
-                content: "Ocorreu um erro ao executar esse comando.",
-                ephemeral: true
-            });
+            await interaction.followUp(resposta).catch(() => {});
         } else {
-            await interaction.reply({
-                content: "Ocorreu um erro ao executar esse comando.",
-                ephemeral: true
-            });
+            await interaction.reply(resposta).catch(() => {});
         }
     }
 });
 
-// Verifica as configurações.
-if (!process.env.DISCORD_TOKEN || !process.env.CLIENT_ID) {
-    console.error("ERRO: Confira o arquivo .env.");
-    process.exit(1);
-}
-// Detecta expressões de dados enviadas nos servidores.
+// Interpreta expressões de dados enviadas como mensagem.
 client.on("messageCreate", async message => {
-
-    // Ignora mensagens enviadas por outros bots.
     if (message.author.bot) return;
+    if (!message.guild) return;
 
-    // Obtém o texto enviado.
     const expressao = message.content.trim();
+    if (!expressao) return;
 
-    // Interpreta a expressão.
     const resultado = interpretarExpressao(expressao);
-
-    // Ignora mensagens que não são expressões válidas.
     if (!resultado.sucesso) return;
 
-    // Responde com o resultado.
-    await message.reply(resultado.mensagem);
+    try {
+        await message.reply(resultado.mensagem);
+    } catch (erro) {
+        console.error("Erro ao responder rolagem:", erro);
+    }
 });
-// Conecta o bot.
+
+// Valida configuração mínima.
+if (!process.env.DISCORD_TOKEN || !process.env.CLIENT_ID) {
+    console.error("ERRO: defina DISCORD_TOKEN e CLIENT_ID no arquivo .env.");
+    process.exit(1);
+}
+
 client.login(process.env.DISCORD_TOKEN);

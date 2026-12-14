@@ -1,5 +1,4 @@
-
-const { rolarDados } = require("./rolador");
+﻿const { rolarDados } = require("./rolador");
 
 function rolarDadosModificados(
     quantidade,
@@ -33,26 +32,19 @@ function rolarDadosModificados(
     let explosoes = 0;
     let totalRolagens = 0;
 
-    // Cada dado original pode gerar uma sequência de explosões.
     for (let i = 0; i < quantidade; i++) {
         const grupo = [];
-
         let resultado = rolarDados(1, lados).resultados[0];
         grupo.push(resultado);
         totalRolagens++;
 
-        // Continua rolando enquanto o dado atingir o limite.
-        while (
-            limiteExplosao !== null &&
-            resultado >= limiteExplosao
-        ) {
+        while (limiteExplosao !== null && resultado >= limiteExplosao) {
             if (totalRolagens >= limiteTotal) {
                 throw new Error("A rolagem ultrapassou o limite de 100 dados.");
             }
 
             resultado = rolarDados(1, lados).resultados[0];
             grupo.push(resultado);
-
             totalRolagens++;
             explosoes++;
         }
@@ -60,43 +52,25 @@ function rolarDadosModificados(
         grupos.push(grupo);
     }
 
-    // Soma cada dado original, incluindo suas explosões.
-    const valoresPorDado = grupos.map(grupo =>
-        grupo.reduce((soma, valor) => soma + valor, 0)
-    );
-
-    // Inicialmente, todos os dados são aproveitados.
+    const valoresPorDado = grupos.map(grupo => grupo.reduce((soma, valor) => soma + valor, 0));
     const mantidos = valoresPorDado.map(() => true);
 
     if (tipoSelecao) {
-        // Ordena os índices sem alterar a ordem original dos dados.
         const indicesOrdenados = valoresPorDado
             .map((valor, indice) => ({ valor, indice }))
-            .sort((a, b) => {
-                return tipoSelecao.endsWith("h")
-                    ? b.valor - a.valor
-                    : a.valor - b.valor;
-            });
+            .sort((a, b) => (tipoSelecao.endsWith("h") ? b.valor - a.valor : a.valor - b.valor));
 
         if (tipoSelecao.startsWith("k")) {
-            // Manter: desmarca os dados que não foram selecionados.
             const selecionados = new Set(
-                indicesOrdenados
-                    .slice(0, quantidadeSelecao)
-                    .map(item => item.indice)
+                indicesOrdenados.slice(0, quantidadeSelecao).map(item => item.indice)
             );
-
             for (let i = 0; i < mantidos.length; i++) {
                 mantidos[i] = selecionados.has(i);
             }
         } else {
-            // Descartar: desmarca os dados selecionados para descarte.
             const descartados = new Set(
-                indicesOrdenados
-                    .slice(0, quantidadeSelecao)
-                    .map(item => item.indice)
+                indicesOrdenados.slice(0, quantidadeSelecao).map(item => item.indice)
             );
-
             for (let i = 0; i < mantidos.length; i++) {
                 mantidos[i] = !descartados.has(i);
             }
@@ -104,9 +78,7 @@ function rolarDadosModificados(
     }
 
     const total = valoresPorDado.reduce(
-        (soma, valor, indice) => {
-            return mantidos[indice] ? soma + valor : soma;
-        },
+        (soma, valor, indice) => (mantidos[indice] ? soma + valor : soma),
         0
     );
 
@@ -121,6 +93,4 @@ function rolarDadosModificados(
     };
 }
 
-module.exports = {
-    rolarDadosModificados
-};
+module.exports = { rolarDadosModificados };

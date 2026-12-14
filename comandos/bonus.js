@@ -1,5 +1,4 @@
-
-const {
+﻿const {
     SlashCommandBuilder,
     PermissionFlagsBits
 } = require("discord.js");
@@ -9,34 +8,23 @@ const {
     definirBonusCargo,
     removerBonusCargo
 } = require("../utils/bonus");
-
 const { obterConfiguracao } = require("../utils/configuracoes");
-
-
-
-
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName("bonus")
         .setDescription("Configura os bônus por cargo do Dadonho.")
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-
-        // Ativar bônus.
         .addSubcommand(subcommand =>
             subcommand
                 .setName("ativar")
                 .setDescription("Ativa os bônus por cargo.")
         )
-
-        // Desativar bônus.
         .addSubcommand(subcommand =>
             subcommand
                 .setName("desativar")
                 .setDescription("Desativa os bônus por cargo.")
         )
-
-        // Adicionar ou alterar bônus de um cargo.
         .addSubcommand(subcommand =>
             subcommand
                 .setName("adicionar")
@@ -56,8 +44,6 @@ module.exports = {
                         .setRequired(true)
                 )
         )
-
-        // Remover bônus de um cargo.
         .addSubcommand(subcommand =>
             subcommand
                 .setName("remover")
@@ -69,8 +55,6 @@ module.exports = {
                         .setRequired(true)
                 )
         )
-
-        // Listar os bônus configurados.
         .addSubcommand(subcommand =>
             subcommand
                 .setName("listar")
@@ -78,46 +62,46 @@ module.exports = {
         ),
 
     async execute(interaction) {
+        if (!interaction.guildId) {
+            return interaction.reply({
+                content: "Esse comando só pode ser usado em servidores.",
+                ephemeral: true
+            });
+        }
+
         const servidorId = interaction.guildId;
         const acao = interaction.options.getSubcommand();
 
-        // Ativar bônus.
         if (acao === "ativar") {
             definirBonusAtivo(servidorId, true);
-
             return interaction.reply({
-                content: "✅ Os bônus por cargo foram ativados!",
+                content: "✅ Os bônus por cargo foram ativados.",
                 ephemeral: true
             });
         }
 
-        // Desativar bônus.
         if (acao === "desativar") {
             definirBonusAtivo(servidorId, false);
-
             return interaction.reply({
-                content: "🔒 Os bônus por cargo foram desativados!",
+                content: "⛔ Os bônus por cargo foram desativados.",
                 ephemeral: true
             });
         }
 
-        // Adicionar bônus.
         if (acao === "adicionar") {
-            const cargo = interaction.options.getRole("cargo");
-            const valor = interaction.options.getInteger("valor");
+            const cargo = interaction.options.getRole("cargo", true);
+            const valor = interaction.options.getInteger("valor", true);
 
             definirBonusCargo(servidorId, cargo.id, valor);
 
             return interaction.reply({
-                content: `🎲 O cargo ${cargo} agora concede **+${valor}** de bônus.`,
+                content: `✅ O cargo ${cargo} agora concede **+${valor}** de bônus.`,
                 ephemeral: true
             });
         }
 
-        // Remover bônus.
         if (acao === "remover") {
-            const cargo = interaction.options.getRole("cargo");
-
+            const cargo = interaction.options.getRole("cargo", true);
             removerBonusCargo(servidorId, cargo.id);
 
             return interaction.reply({
@@ -126,11 +110,9 @@ module.exports = {
             });
         }
 
-        // Listar bônus.
         if (acao === "listar") {
             const configuracao = obterConfiguracao(servidorId);
             const cargosBonus = configuracao.cargosBonus || {};
-
             const lista = Object.entries(cargosBonus);
 
             if (lista.length === 0) {
@@ -142,7 +124,6 @@ module.exports = {
 
             const texto = lista.map(([cargoId, valor]) => {
                 const cargo = interaction.guild.roles.cache.get(cargoId);
-
                 return `${cargo || `Cargo removido (${cargoId})`}: **+${valor}**`;
             }).join("\n");
 
@@ -154,5 +135,10 @@ module.exports = {
                 ephemeral: true
             });
         }
+
+        return interaction.reply({
+            content: "Ação desconhecida.",
+            ephemeral: true
+        });
     }
 };

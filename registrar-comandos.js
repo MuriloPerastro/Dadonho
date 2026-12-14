@@ -1,5 +1,4 @@
-
-const {
+﻿const {
     REST,
     Routes
 } = require("discord.js");
@@ -9,32 +8,34 @@ const path = require("node:path");
 
 require("dotenv").config();
 
-// Guarda os comandos que serão registrados.
+// Coleta os comandos da pasta /comandos.
 const comandos = [];
-
-// Caminho da pasta onde estão os comandos.
 const pastaComandos = path.join(__dirname, "comandos");
-
-// Lê todos os arquivos da pasta.
 const arquivos = fs.readdirSync(pastaComandos)
     .filter(arquivo => arquivo.endsWith(".js"));
 
-// Transforma cada comando em um formato aceito pelo Discord.
 for (const arquivo of arquivos) {
     const caminho = path.join(pastaComandos, arquivo);
     const comando = require(caminho);
 
+    if (!comando?.data?.toJSON) {
+        console.warn(`[aviso] Comando ignorado em ${arquivo}: formato inválido.`);
+        continue;
+    }
+
     comandos.push(comando.data.toJSON());
 }
 
-// Prepara a conexão com a API do Discord.
-const rest = new REST({ version: "10" })
-    .setToken(process.env.DISCORD_TOKEN);
+const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_TOKEN);
 
-// Envia os comandos para o Discord.
 async function registrarComandos() {
+    if (!process.env.DISCORD_TOKEN || !process.env.CLIENT_ID) {
+        console.error("ERRO: defina DISCORD_TOKEN e CLIENT_ID no arquivo .env.");
+        process.exit(1);
+    }
+
     try {
-        console.log("Registrando comandos...");
+        console.log(`Registrando ${comandos.length} comandos...`);
 
         await rest.put(
             Routes.applicationCommands(process.env.CLIENT_ID),
@@ -44,6 +45,7 @@ async function registrarComandos() {
         console.log("Comandos registrados com sucesso!");
     } catch (erro) {
         console.error("Erro ao registrar comandos:", erro);
+        process.exit(1);
     }
 }
 

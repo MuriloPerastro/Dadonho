@@ -1,5 +1,4 @@
-
-const { calcularExpressao } = require("./calculadora");
+﻿const { calcularExpressao } = require("./calculadora");
 
 function interpretarExpressao(expressao) {
     try {
@@ -8,17 +7,13 @@ function interpretarExpressao(expressao) {
         let mensagem = "";
 
         for (const rolagem of calculo.rolagens) {
-            const dadosFormatados = rolagem.grupos.map(
-                (grupo, indice) => {
-                    const valor = grupo.length > 1
-                        ? `(${grupo.join(" + ")})`
-                        : String(grupo[0]);
+            const dadosFormatados = rolagem.grupos.map((grupo, indice) => {
+                const valor = grupo.length > 1
+                    ? `(${grupo.join(" + ")})`
+                    : String(grupo[0]);
 
-                    return rolagem.mantidos[indice]
-                        ? valor
-                        : `~~${valor}~~`;
-                }
-            );
+                return rolagem.mantidos[indice] ? valor : `~~${valor}~~`;
+            });
 
             mensagem += `${rolagem.formula}: `;
             mensagem += `[${dadosFormatados.join(", ")}]`;
@@ -43,7 +38,6 @@ function interpretarExpressao(expressao) {
             mensagem,
             dados: calculo
         };
-
     } catch (erro) {
         return {
             sucesso: false,

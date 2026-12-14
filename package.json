@@ -1,17 +1,25 @@
-{
+﻿{
   "name": "dadonho",
   "version": "1.0.0",
-  "description": "Bot de dados RPG",
+  "description": "Bot de Discord para rolagens de dados de RPG, com giro diário, ranking e bônus por cargo.",
   "main": "index.js",
+  "type": "commonjs",
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "register": "node registrar-comandos.js",
+    "check": "node --check index.js && node --check registrar-comandos.js"
   },
+  "keywords": [
+    "discord",
+    "bot",
+    "rpg",
+    "dados",
+    "dice"
+  ],
+  "author": "Murilo Perastro",
+  "license": "MIT",
   "dependencies": {
-    "discord.js": "^14.28.1",
-    "dotenv": "^18.0.10"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs"
+    "discord.js": "^14.25.1",
+    "dotenv": "^16.4.7"
+  }
 }

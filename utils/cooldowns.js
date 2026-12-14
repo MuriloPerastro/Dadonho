@@ -1,76 +1,61 @@
-
-const fs = require("node:fs");
+﻿const fs = require("node:fs");
 const path = require("node:path");
 
-const caminhoArquivo = path.join(
-    __dirname,
-    "..",
-    "dados",
-    "cooldowns.json"
-);
-
+const caminhoArquivo = path.join(__dirname, "..", "dados", "cooldowns.json");
 const TEMPO_ESPERA = 24 * 60 * 60 * 1000;
 
-// Lê os cooldowns salvos.
-function lerCooldowns() {
-    const conteudo = fs.readFileSync(caminhoArquivo, "utf8");
-    return JSON.parse(conteudo);
+function garantirArquivo() {
+    const dir = path.dirname(caminhoArquivo);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    if (!fs.existsSync(caminhoArquivo)) fs.writeFileSync(caminhoArquivo, "{}", "utf8");
 }
 
-// Tenta realizar um giro.
+function lerCooldowns() {
+    garantirArquivo();
+    try {
+        const conteudo = fs.readFileSync(caminhoArquivo, "utf8").trim();
+        if (!conteudo) return {};
+        const dados = JSON.parse(conteudo);
+        return dados && typeof dados === "object" ? dados : {};
+    } catch {
+        return {};
+    }
+}
+
+function salvarCooldowns(cooldowns) {
+    garantirArquivo();
+    fs.writeFileSync(caminhoArquivo, JSON.stringify(cooldowns, null, 4), "utf8");
+}
+
 function tentarGirar(usuarioId) {
     const cooldowns = lerCooldowns();
     const agora = Date.now();
+    const ultimoGiro = Number(cooldowns[usuarioId]);
 
-    const ultimoGiro = cooldowns[usuarioId];
-
-    if (ultimoGiro) {
+    if (Number.isFinite(ultimoGiro)) {
         const tempoPassado = agora - ultimoGiro;
         const tempoRestante = TEMPO_ESPERA - tempoPassado;
-
         if (tempoRestante > 0) {
-            return {
-                permitido: false,
-                restante: tempoRestante
-            };
+            return { permitido: false, restante: tempoRestante };
         }
     }
 
     cooldowns[usuarioId] = agora;
+    salvarCooldowns(cooldowns);
 
-    fs.writeFileSync(
-        caminhoArquivo,
-        JSON.stringify(cooldowns, null, 4)
-    );
-
-    return {
-        permitido: true,
-        restante: 0
-    };
+    return { permitido: true, restante: 0 };
 }
 
-// Remove o cooldown de um jogador.
 function resetarCooldown(usuarioId) {
     const cooldowns = lerCooldowns();
-
     delete cooldowns[usuarioId];
-
-    fs.writeFileSync(
-        caminhoArquivo,
-        JSON.stringify(cooldowns, null, 4)
-    );
+    salvarCooldowns(cooldowns);
 }
 
-// Aplica um novo cooldown de 24 horas.
 function aplicarCooldown(usuarioId) {
     const cooldowns = lerCooldowns();
-
     cooldowns[usuarioId] = Date.now();
-
-    fs.writeFileSync(
-        caminhoArquivo,
-        JSON.stringify(cooldowns, null, 4)
-    );
+    salvarCooldowns(cooldowns);
 }
 
 module.exports = {

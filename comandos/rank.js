@@ -1,5 +1,4 @@
-
-const { SlashCommandBuilder } = require("discord.js");
+﻿const { SlashCommandBuilder } = require("discord.js");
 const { obterRanking } = require("../utils/ranking");
 
 module.exports = {
@@ -8,6 +7,13 @@ module.exports = {
         .setDescription("Mostra o ranking dos jogadores que tiraram 100."),
 
     async execute(interaction) {
+        if (!interaction.guildId) {
+            return interaction.reply({
+                content: "Esse comando só pode ser usado em servidores.",
+                ephemeral: true
+            });
+        }
+
         const jogadores = obterRanking(interaction.guildId);
 
         if (jogadores.length === 0) {
@@ -18,17 +24,11 @@ module.exports = {
         }
 
         const melhores = jogadores.slice(0, 10);
+        const lista = melhores.map((jogador, indice) =>
+            `**${indice + 1}º** <@${jogador.usuarioId}> — **${jogador.total}x 100**`
+        );
 
-        const lista = melhores.map((jogador, indice) => {
-            return `**${indice + 1}º** <@${jogador.usuarioId}> — **${jogador.total}x 100**`;
-        });
-
-        const mensagem =
-            `🏆 **RANKING DO DADONHO**\n\n` +
-            lista.join("\n");
-
-        await interaction.reply({
-            content: mensagem
-        });
+        const mensagem = `🏆 **RANKING DO DADONHO**\n\n${lista.join("\n")}`;
+        await interaction.reply({ content: mensagem });
     }
 };
