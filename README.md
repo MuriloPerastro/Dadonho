@@ -7,6 +7,12 @@ Bot de Discord para rolagens de dados no chat e para um giro diário de 1 a 1000
 
 ![Exemplo do Dadonho no Discord](docs/screenshot.png)
 
+## Adicionar ao Discord
+
+[![Adicionar ao Discord](https://img.shields.io/badge/Discord-Convidar%20o%20Dadonho-5865F2?logo=discord&logoColor=white)](https://discord.com/oauth2/authorize?client_id=1563048508066365551&permissions=199680&integration_type=0&scope=bot+applications.commands)
+
+> Clique no botão acima para adicionar o Dadonho ao seu servidor.
+
 ## O que o Dadonho faz
 
 ### Rolagens no chat
@@ -154,3 +160,5 @@ Projeto inspirado no [Rollem](https://github.com/rollem-discord/rollem-discord).
 ## Licença
 
 [MIT](LICENSE)
+
+
