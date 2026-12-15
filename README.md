@@ -5,13 +5,13 @@ Bot de Discord para rolagens de dados no chat e para um giro diário de 1 a 1000
 > **Destaque: Giro 1000**  
 > No canal configurado, digite `girar`, `girar dado` ou `BORA JOGAR` para fazer seu giro diário (1 a 1000). Quem chega em **1000** entra para o ranking do servidor.
 
-![Exemplo do Dadonho no Discord](docs/screenshot.png)
-
 ## Adicionar ao Discord
 
-[![Adicionar ao Discord](https://img.shields.io/badge/Discord-Convidar%20o%20Dadonho-5865F2?logo=discord&logoColor=white)](https://discord.com/oauth2/authorize?client_id=1563048508066365551&permissions=199680&integration_type=0&scope=bot+applications.commands)
+[![Adicionar o Dadonho ao Discord](https://img.shields.io/badge/ADICIONAR%20AO%20DISCORD-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/oauth2/authorize?client_id=1563048508066365551&permissions=199680&integration_type=0&scope=bot+applications.commands)
 
-> Clique no botão acima para adicionar o Dadonho ao seu servidor.
+Clique no botão acima para adicionar o Dadonho ao seu servidor.
+
+![Exemplo do Dadonho no Discord](docs/screenshot.png)
 
 ## O que o Dadonho faz
 
@@ -79,74 +79,13 @@ No canal configurado, o Dadonho lê as mensagens e responde quando encontra uma 
    - usar `r204+434-23` para contas rápidas.
 3. Fora do canal configurado, o bot não responde rolagens/giro (os comandos de administração continuam funcionando).
 
-## Configuração do bot (auto-hospedagem)
+## Hospedagem na nuvem
 
-### Pré-requisitos
-- [Node.js](https://nodejs.org/) 18+ (recomendado 20+)
-- Uma aplicação/bot criada no [Discord Developer Portal](https://discord.com/developers/applications)
+> Em andamento.
+> 
+> Estou procurando uma forma de deixar o Dadonho online na nuvem 24/7.
 
-### Instalação
-```bash
-git clone https://github.com/MuriloPerastro/Dadonho.git
-cd Dadonho
-npm install
-```
-
-### Configuração
-1. Copie o arquivo de exemplo e preencha os valores:
-   ```bash
-   copy .env.example .env
-   ```
-   (No Linux/macOS: `cp .env.example .env`)
-
-2. Edite o `.env`:
-   ```env
-   DISCORD_TOKEN=seu_token_aqui
-   CLIENT_ID=id_da_aplicacao_aqui
-   ```
-
-3. No Discord Developer Portal, em **Bot**, ative o **Message Content Intent** (necessário para ler rolagens e gatilhos no chat).
-
-4. Convide o bot ao servidor com permissões de **Ver canais**, **Enviar mensagens**, **Ler histórico de mensagens** e **Usar comandos de aplicação**.
-
-### Executando
-Registrar os comandos (rode ao instalar e sempre que comandos mudarem):
-```bash
-npm run register
-```
-
-Iniciar o bot:
-```bash
-npm start
-```
-
-### Deixar rodando no PC (Windows/PM2)
-```bash
-npm install -g pm2 pm2-windows-startup
-pm2-startup install
-pm2 start index.js --name dadonho
-pm2 save
-```
-
-## Estrutura do projeto
-
-```text
-.
-├── comandos/                 # Comandos slash (um arquivo por comando)
-├── dados/                    # Dados persistidos em JSON (runtime)
-├── utils/                    # Regras de negócio e utilitários
-│   └── parser/               # Parser/avaliador de rolagens e expressões
-├── docs/                     # Imagens e documentação
-├── index.js                  # Entrada do bot
-├── registrar-comandos.js     # Registro dos comandos slash
-└── package.json
-```
-
-## Observações
-
-- Os dados são armazenados em arquivos JSON na pasta `dados/`. Faça backup se for importante.
-- O cooldown do giro é global por usuário.
-- O ranking e as configurações de canal/bônus são por servidor.
+<!-- TODO: definir plataforma de hospedagem e passos -->
 
 ## Contato
 
@@ -160,5 +99,3 @@ Projeto inspirado no [Rollem](https://github.com/rollem-discord/rollem-discord).
 ## Licença
 
 [MIT](LICENSE)
-
-
