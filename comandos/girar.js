@@ -4,7 +4,7 @@ const { executarGiro } = require("../utils/giro");
 module.exports = {
     data: new SlashCommandBuilder()
         .setName("girar")
-        .setDescription("Gira o Dadonho e recebe um resultado de 1 a 1000."),
+        .setDescription("Gira O Dadonho e recebe um resultado de 1 a 1000 (apenas no canal configurado)."),
 
     async execute(interaction) {
         if (!interaction.guildId) {
@@ -24,3 +24,4 @@ module.exports = {
         });
     }
 };
+

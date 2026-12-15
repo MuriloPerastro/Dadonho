@@ -9,13 +9,13 @@ module.exports = {
         const mensagem = [
             "**MANUAL DO DADONHO**",
             "",
-            "**Jogo (no canal configurado)**",
+            "**Jogo 1000 (somente no canal configurado)**",
             "Digite `girar`, `girar dado` ou `BORA JOGAR` para fazer o giro (1 a 1000).",
             "Você também pode usar `/girar`.",
             "`/rank` - mostra o ranking de resultados 1000.",
             "`/semmeme` - alterna o modo sem meme.",
             "",
-            "**Rolagens (no canal configurado)**",
+            "**Rolagens (em qualquer canal)**",
             "`d20` / `1d20+5` / `2d6-1` / `d20+5 to hit`",
             "`4d6kh3` (keep highest), `2d20dl1` (drop lowest), `4d6d1` (drop lowest)",
             "`1d20!` (explosão) / `1d6!5` (explode a partir de 5)",
@@ -40,3 +40,4 @@ module.exports = {
         });
     }
 };
+

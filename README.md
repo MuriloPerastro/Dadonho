@@ -16,7 +16,7 @@ Clique no botão acima para adicionar o Dadonho ao seu servidor.
 ## O que o Dadonho faz
 
 ### Rolagens no chat
-No canal configurado, o Dadonho lê as mensagens e responde quando encontra uma rolagem (as mensagens normais são ignoradas).
+O Dadonho lê as mensagens e responde quando encontra uma rolagem (as mensagens normais são ignoradas). As rolagens funcionam em **qualquer canal**.
 
 | Tipo | Exemplo | O que faz |
 |---|---|---|
@@ -57,7 +57,7 @@ No canal configurado, o Dadonho lê as mensagens e responde quando encontra uma 
 ### Configuração (Administrador)
 | Comando | Descrição |
 |---|---|
-| `/configurar canal:#canal` | Define o canal onde o bot responde rolagens e o giro. |
+| `/configurar canal:#canal` | Define o canal do jogo 1000 (giro). |
 | `/bonus ativar` | Ativa os bônus por cargo. |
 | `/bonus desativar` | Desativa os bônus por cargo. |
 | `/bonus adicionar cargo:@Cargo valor:N` | Define o bônus de um cargo (1–999). |
@@ -95,4 +95,6 @@ Projeto inspirado no [Rollem](https://github.com/rollem-discord/rollem-discord).
 ## Licença
 
 [MIT](LICENSE)
+
+
 

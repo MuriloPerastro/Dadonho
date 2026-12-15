@@ -38,7 +38,7 @@ async function executarGiro({ guildId, channelId, user, member, responder, respo
     }
 
     if (channelId !== canalConfigurado) {
-        return responderEphemeral("Esse não é meu canal de rolagens. Use o canal configurado.");
+        return responderEphemeral("O jogo 1000 só funciona no canal configurado. Use o canal configurado para girar.");
     }
 
     const cooldown = tentarGirar(user.id);
@@ -82,4 +82,5 @@ async function executarGiro({ guildId, channelId, user, member, responder, respo
 }
 
 module.exports = { executarGiro, MAXIMO };
+
 

@@ -114,13 +114,16 @@ function ehGatilhoGirar(texto) {
 client.on("messageCreate", async message => {
     if (message.author.bot) return;
     if (!message.guild) return;
-    if (!deveResponderNoCanal(message)) return;
 
     const texto = normalizarConteudo(message);
     if (!texto) return;
 
-    // Gatilhos do giro (sem /girar) no canal configurado
+    const canalConfigurado = obterCanal(message.guild.id);
+    const noCanalDoJogo = canalConfigurado && message.channelId === canalConfigurado;
+
+    // Jogo 1000 (girar): somente no canal configurado.
     if (ehGatilhoGirar(texto)) {
+        if (!noCanalDoJogo) return;
         try {
             await executarGiro({
                 guildId: message.guild.id,
@@ -136,6 +139,7 @@ client.on("messageCreate", async message => {
         return;
     }
 
+    // Rolagens/dados/matemática: em qualquer canal.
     // Inline rolls: "texto [2d6+1] mais texto [d20]"
     const inline = extrairExpressoesInline(texto);
     if (inline.length > 0) {
@@ -154,8 +158,8 @@ client.on("messageCreate", async message => {
         return;
     }
 
-    // Rolagem direta no estilo Rollem: "d20", "1d20+5 to hit", "6#4d6kh3"
-    // Também aceita prefixo "r" para matemática/rolagem (ex: r204+434-23, r d20+5)
+    // Rolagem direta: "d20", "1d20+5 to hit", "2#1d20+4+2+23"
+    // Também aceita prefixo "r" para matemática/rolagem (ex: r434-34, r 1d20+5)
     const pareceMathR = /^r\s*[-+(\d]/i.test(texto);
     const pareceRolagem = /^(\d+\s*#\s*)?(\d*)d(\d+|f)\b/i.test(texto) || pareceMathR;
     if (!pareceRolagem) return;
@@ -178,4 +182,5 @@ if (!process.env.DISCORD_TOKEN || !process.env.CLIENT_ID) {
 }
 
 client.login(process.env.DISCORD_TOKEN);
+
 

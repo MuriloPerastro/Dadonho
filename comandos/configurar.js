@@ -9,11 +9,11 @@ const { salvarCanal } = require("../utils/configuracoes");
 module.exports = {
     data: new SlashCommandBuilder()
         .setName("configurar")
-        .setDescription("Configura o canal de rolagens do Dadonho.")
+        .setDescription("Configura o canal do jogo 1000 do Dadonho.")
         .addChannelOption(option =>
             option
                 .setName("canal")
-                .setDescription("Canal onde o Dadonho realizará as rolagens.")
+                .setDescription("Canal onde o jogo 1000 (girar) funcionará.")
                 .addChannelTypes(ChannelType.GuildText)
                 .setRequired(true)
         )
@@ -31,8 +31,9 @@ module.exports = {
         salvarCanal(interaction.guildId, canal.id);
 
         await interaction.reply({
-            content: `Canal de rolagens configurado: ${canal}.`,
+            content: `Canal do jogo 1000 configurado: ${canal}.`,
             ephemeral: true
         });
     }
 };
+
