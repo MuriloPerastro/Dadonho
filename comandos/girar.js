@@ -20,8 +20,8 @@ module.exports = {
             user: interaction.user,
             member: interaction.member,
             responderEphemeral: (content) => interaction.reply({ content, ephemeral: true }),
-            responder: (content, opts = {}) => interaction.reply({ content, ...opts })
+            responder: (content, opts = {}) => interaction.reply({ content, ...opts }),
+            responderFollowUp: (payload) => interaction.followUp(payload)
         });
     }
 };
-

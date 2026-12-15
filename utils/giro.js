@@ -2,10 +2,22 @@
 
 const { registrarRecorde } = require("./ranking");
 const { modoSemMemeAtivo } = require("./preferencias");
-const { frasesNumericas, frasesAcoes } = require("./frases");
+const {
+    frasesNumericas,
+    frasesSelf,
+    frasesPlayer,
+    frasesBoth,
+    frasesEventoZoarAnterior,
+    frasesEventoGeral,
+    frasesCooldown
+} = require("./frases");
 const { obterCanal } = require("./configuracoes");
 const { tentarGirar } = require("./cooldowns");
 const { calcularBonus } = require("./bonus");
+const { obterUltimoGirador, registrarUltimoGirador } = require("./estado_giro");
+const { rolarEventoColecionavel, fraseEventoColecionavel } = require("./eventos_colecao");
+const { desbloquearItem } = require("./colecao");
+const { caminhoImagemColecionavel } = require("./galeria");
 
 const MAXIMO = 1000;
 
@@ -17,70 +29,135 @@ function formatarTempo(milissegundos) {
     return `${horas}h ${minutos}min ${segundos}s`;
 }
 
-function escolherFrase(resultado) {
-    const fraseNumero = frasesNumericas[String(resultado)];
-    const temNumero = typeof fraseNumero === "string" && fraseNumero.length > 0;
-
-    // Se existir frase específica do número, 50% de chance de usar ela.
-    if (temNumero && randomInt(0, 2) === 0) {
-        return fraseNumero;
-    }
-
-    const indice = randomInt(0, frasesAcoes.length);
-    return frasesAcoes[indice].replaceAll("{X}", `\`${resultado}\``);
+function escolher(lista) {
+    return lista[randomInt(0, lista.length)];
 }
 
-async function executarGiro({ guildId, channelId, user, member, responder, responderEphemeral }) {
-    const canalConfigurado = obterCanal(guildId);
+function aplicarPlaceholders(texto, { x, player, prev, tempo }) {
+    return String(texto)
+        .replaceAll("{X}", "`" + x + "`")
+        .replaceAll("{PLAYER}", player || "alguém")
+        .replaceAll("{PREV}", prev || "ninguém")
+        .replaceAll("{TEMPO}", tempo || "");
+}
 
-    if (!canalConfigurado) {
-        return responderEphemeral("Você precisa configurar meu canal primeiro usando /configurar.");
+function escolherFrase({ resultado, nomeJogador, ultimoGirador, userId }) {
+    const fraseNumero = frasesNumericas[String(resultado)];
+    // Numero tem chance pequena de aparecer como tempero (20%) se existir, mas o tom continua aleatorio.
+    if (fraseNumero && randomInt(0, 100) < 20) {
+        return aplicarPlaceholders(fraseNumero, { x: resultado, player: nomeJogador, prev: ultimoGirador?.nome });
     }
 
-    if (channelId !== canalConfigurado) {
+    const roll = randomInt(0, 100); // 0-99
+    let base;
+
+    if (roll < 5) {
+        // 5% evento: tenta zoar quem girou antes; se nao houver outro, usa evento geral
+        const prevValido = ultimoGirador && ultimoGirador.userId && ultimoGirador.userId !== userId;
+        if (prevValido && frasesEventoZoarAnterior.length > 0) {
+            base = escolher(frasesEventoZoarAnterior);
+        } else {
+            base = escolher(frasesEventoGeral);
+        }
+    } else if (roll < 40) {
+        // 35% self
+        base = escolher(frasesSelf);
+    } else if (roll < 75) {
+        // 35% player
+        base = escolher(frasesPlayer);
+    } else {
+        // 25% both
+        base = escolher(frasesBoth);
+    }
+
+    return aplicarPlaceholders(base, {
+        x: resultado,
+        player: nomeJogador,
+        prev: ultimoGirador?.nome
+    });
+}
+
+function escolherFraseCooldown(tempoFormatado) {
+    const base = escolher(frasesCooldown);
+    return aplicarPlaceholders(base, { x: 0, player: "", prev: "", tempo: tempoFormatado });
+}
+
+async function executarGiro({ guildId, channelId, user, member, responder, responderEphemeral, responderFollowUp }) {
+    const canalConfigurado = obterCanal(guildId);
+
+    if (canalConfigurado && channelId !== canalConfigurado) {
         return responderEphemeral("O jogo 1000 só funciona no canal configurado. Use o canal configurado para girar.");
     }
 
-    const cooldown = tentarGirar(user.id);
-    if (!cooldown.permitido) {
-        const tempo = formatarTempo(cooldown.restante);
-        return responderEphemeral(`Calma lá. Você precisa esperar **${tempo}** para girar novamente.`);
-    }
-
-    const resultadoOriginal = randomInt(1, MAXIMO + 1);
-    const bonus = calcularBonus(guildId, member);
-    const resultadoFinal = Math.min(resultadoOriginal + bonus, MAXIMO);
-
-    if (resultadoFinal === MAXIMO) {
-        const nome = member?.nickname || user.globalName || user.username;
-        registrarRecorde(guildId, user.id, nome);
-    }
-
-    const semMeme = modoSemMemeAtivo(user.id);
-
-    let mensagem;
-    if (resultadoFinal === MAXIMO) {
-        mensagem = "@everyone ELE CONSEGUIU ELE *CONSEGUIUUUUUU ARROTO E MORRE*";
-        if (bonus > 0) {
-            mensagem += `\n\nResultado: \`${resultadoFinal}\` (original: ${resultadoOriginal}, bônus: +${bonus})`;
-        } else {
-            mensagem += `\n\nResultado: \`${resultadoFinal}\``;
+    if (canalConfigurado) {
+        const status = tentarGirar(user.id);
+        if (!status.permitido) {
+            const tempo = formatarTempo(status.tempoRestanteMs);
+            return responderEphemeral(escolherFraseCooldown(tempo));
         }
+    }
+
+    const base = randomInt(1, MAXIMO + 1);
+    const bonus = canalConfigurado ? calcularBonus(guildId, member) : 0;
+    const total = Math.min(MAXIMO, base + bonus);
+    const nomeJogador = member?.displayName || user.globalName || user.username;
+    const ultimoGirador = canalConfigurado ? obterUltimoGirador(guildId) : null;
+
+    const semMeme = modoSemMemeAtivo(guildId);
+
+    // Evento de colecionavel (substitui a frase normal desta rodada)
+    let eventoColecionavel = null;
+    if (canalConfigurado && !semMeme) {
+        eventoColecionavel = rolarEventoColecionavel(total);
+    }
+
+    let frase;
+    if (semMeme) {
+        frase = `**${nomeJogador}** girou e tirou **${total}**.`;
+    } else if (eventoColecionavel) {
+        frase = fraseEventoColecionavel(eventoColecionavel, { nomeJogador, resultado: total });
     } else {
-        if (!semMeme) {
-            mensagem = escolherFrase(resultadoFinal);
-        } else {
-            mensagem = `\`${resultadoFinal}\``;
-        }
+        frase = escolherFrase({ resultado: total, nomeJogador, ultimoGirador, userId: user.id });
+    }
 
-        if (bonus > 0) {
-            mensagem += `\n-# Original: ${resultadoOriginal} | Bônus: +${bonus} | Total: ${resultadoFinal}`;
+    let texto = frase;
+    if (bonus > 0) {
+        texto += `\n-# (base ${base} + bônus ${bonus} = ${total})`;
+    }
+
+    if (total === MAXIMO) {
+        texto = `@everyone ELE CONSEGUIU ELE *CONSEGUIUUUUUU ARROTO E MORRE*\n\n${texto}`;
+        if (canalConfigurado) {
+            await registrarRecorde(guildId, user.id, nomeJogador);
         }
     }
 
-    return responder(mensagem, { allowedMentions: { parse: ["everyone"] } });
+    if (canalConfigurado) {
+        registrarUltimoGirador(guildId, user.id, nomeJogador);
+    }
+
+    await responder(texto, {
+        allowedMentions: total === MAXIMO ? { parse: ["everyone"] } : { parse: [] }
+    });
+
+    // Desbloqueio de colecionavel (mensagem separada + imagem)
+    if (eventoColecionavel && canalConfigurado) {
+        const res = desbloquearItem(guildId, user.id, eventoColecionavel.id);
+        if (res.ok && res.novo) {
+            const aviso = `**${nomeJogador}** desbloqueou a figure **${eventoColecionavel.nome}**! Acesse \`/ficha\` para ver sua galeria.`;
+            const arquivo = caminhoImagemColecionavel(eventoColecionavel);
+            const payload = { content: aviso, files: [arquivo], allowedMentions: { parse: [] } };
+            if (typeof responderFollowUp === "function") {
+                await responderFollowUp(payload);
+            } else {
+                try {
+                    await responder(aviso, { files: [arquivo], allowedMentions: { parse: [] } });
+                } catch (_) {
+                    // ignora falha do fallback
+                }
+            }
+        }
+    }
 }
 
 module.exports = { executarGiro, MAXIMO };
-
-

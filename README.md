@@ -1,9 +1,9 @@
 ﻿# Dadonho
 
-Bot de Discord para rolagens de dados no chat e para um giro diário de 1 a 1000, com ranking e bônus por cargo.
+Bot de Discord para rolagens de dados no chat e para um giro diário de 1 a 1000, com galeria de figures colecionáveis e bônus por cargo.
 
 > **Destaque: Giro 1000**  
-> No canal configurado, digite `girar`, `girar dado` ou `BORA JOGAR` para fazer seu giro diário (1 a 1000). Quem chega em **1000** entra para o ranking do servidor.
+> No canal configurado, digite `girar`, `girar dado` ou `BORA JOGAR` para fazer seu giro diário (1 a 1000). Quem chega em **1000** entra para a história. Eventos raros podem desbloquear figures na sua galeria.
 
 ## Adicionar ao Discord
 
@@ -95,6 +95,7 @@ Projeto inspirado no [Rollem](https://github.com/rollem-discord/rollem-discord).
 ## Licença
 
 [MIT](LICENSE)
+
 
 
 

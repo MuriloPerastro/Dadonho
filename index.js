@@ -131,7 +131,8 @@ client.on("messageCreate", async message => {
                 user: message.author,
                 member: message.member,
                 responderEphemeral: (content) => message.reply({ content, allowedMentions: { parse: [] } }),
-                responder: (content, opts = {}) => message.reply({ content, ...opts })
+                responder: (content, opts = {}) => message.reply({ content, ...opts }),
+                responderFollowUp: (payload) => message.channel.send(payload)
             });
         } catch (erro) {
             console.error("Erro ao executar giro por mensagem:", erro);
@@ -182,5 +183,6 @@ if (!process.env.DISCORD_TOKEN || !process.env.CLIENT_ID) {
 }
 
 client.login(process.env.DISCORD_TOKEN);
+
 
 
