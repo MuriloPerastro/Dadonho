@@ -81,11 +81,7 @@ No canal configurado, o Dadonho lê as mensagens e responde quando encontra uma 
 
 ## Hospedagem na nuvem
 
-> Em andamento.
-> 
-> Estou procurando uma forma de deixar o Dadonho online na nuvem 24/7.
-
-<!-- TODO: definir plataforma de hospedagem e passos -->
+O Dadonho está hospedado no **Wispbyte**, ficando online 24/7.
 
 ## Contato
 
@@ -99,3 +95,4 @@ Projeto inspirado no [Rollem](https://github.com/rollem-discord/rollem-discord).
 ## Licença
 
 [MIT](LICENSE)
+
