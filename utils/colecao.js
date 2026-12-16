@@ -5,12 +5,28 @@ const caminhoArquivo = path.join(__dirname, "..", "dados", "colecoes.json");
 
 const COLECIONAVEIS = [
     {
+        id: "dado1",
+        nome: "Dadonho 1",
+        arquivo: "dado-1.png",
+        descricao: "Tirou 1 no The 1000. Azar lendário.",
+        tipo: "numero",
+        numero: 1
+    },
+    {
         id: "dado67",
         nome: "Dadonho 67",
         arquivo: "dado-67.png",
-        descricao: "Tirou 67 no Giro 1000.",
+        descricao: "Tirou 67 no The 1000.",
         tipo: "numero",
         numero: 67
+    },
+    {
+        id: "dado1000",
+        nome: "Dadonho 1000",
+        arquivo: "dado-1000.png",
+        descricao: "Tirou 1000 no The 1000. Lenda absoluta.",
+        tipo: "numero",
+        numero: 1000
     },
     {
         id: "pato",
@@ -35,14 +51,6 @@ const COLECIONAVEIS = [
         descricao: "Evento raro: o Pedro apareceu.",
         tipo: "evento",
         chance: 0.01
-    },
-    {
-        id: "artec",
-        nome: "Dadonho e Filho (Artec)",
-        arquivo: "filho-artec.png",
-        descricao: "Evento raro: menção honrosa ao Artec.",
-        tipo: "evento",
-        chance: 0.0025
     },
     {
         id: "dourado",

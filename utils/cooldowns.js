@@ -36,14 +36,14 @@ function tentarGirar(usuarioId) {
         const tempoPassado = agora - ultimoGiro;
         const tempoRestante = TEMPO_ESPERA - tempoPassado;
         if (tempoRestante > 0) {
-            return { permitido: false, restante: tempoRestante };
+            return { permitido: false, restante: tempoRestante, tempoRestanteMs: tempoRestante };
         }
     }
 
     cooldowns[usuarioId] = agora;
     salvarCooldowns(cooldowns);
 
-    return { permitido: true, restante: 0 };
+    return { permitido: true, restante: 0, tempoRestanteMs: 0 };
 }
 
 function resetarCooldown(usuarioId) {

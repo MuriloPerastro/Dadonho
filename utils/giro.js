@@ -22,7 +22,9 @@ const { caminhoImagemColecionavel } = require("./galeria");
 const MAXIMO = 1000;
 
 function formatarTempo(milissegundos) {
-    const segundosTotais = Math.max(0, Math.ceil(milissegundos / 1000));
+    const ms = Number(milissegundos);
+    if (!Number.isFinite(ms)) return "algumas horas";
+    const segundosTotais = Math.max(0, Math.ceil(ms / 1000));
     const horas = Math.floor(segundosTotais / 3600);
     const minutos = Math.floor((segundosTotais % 3600) / 60);
     const segundos = segundosTotais % 60;
@@ -92,7 +94,10 @@ async function executarGiro({ guildId, channelId, user, member, responder, respo
     if (canalConfigurado) {
         const status = tentarGirar(user.id);
         if (!status.permitido) {
-            const tempo = formatarTempo(status.tempoRestanteMs);
+            const restanteMs = Number.isFinite(Number(status.tempoRestanteMs))
+                ? Number(status.tempoRestanteMs)
+                : Number(status.restante);
+            const tempo = formatarTempo(restanteMs);
             return responderEphemeral(escolherFraseCooldown(tempo));
         }
     }
