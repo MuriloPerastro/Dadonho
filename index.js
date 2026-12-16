@@ -7,6 +7,7 @@ require("dotenv").config();
 
 const { obterCanal } = require("./utils/configuracoes");
 const { executarGiro } = require("./utils/giro");
+const { criarBotaoRerollSingle, criarBotaoRerollMulti, decodePayload } = require("./utils/reroll");
 
 const client = new Client({
     intents: [
@@ -41,8 +42,70 @@ client.once("ready", () => {
     console.log("--------------------------------");
 });
 
-// Trata slash commands.
+function limitarTexto(texto, max = 1900) {
+    const s = String(texto ?? "");
+    if (s.length <= max) return s;
+    return s.slice(0, max - 20) + "\n...(cortado)";
+}
+
+async function responderReroll(interaction, payload) {
+    try {
+        if (payload.t === "s") {
+            const expr = String(payload.e || "").trim();
+            if (!expr) return interaction.reply({ content: "Não consegui ler essa rolagem pra rolar de novo.", ephemeral: true });
+
+            const resultado = interpretarExpressao(expr);
+            if (!resultado.sucesso) {
+                return interaction.reply({ content: `Não consegui rolar de novo: ${resultado.mensagem}`, ephemeral: true });
+            }
+
+            const row = criarBotaoRerollSingle(expr);
+            const content = limitarTexto(resultado.mensagem);
+            return interaction.reply({
+                content,
+                components: row ? [row] : [],
+                allowedMentions: { parse: [] }
+            });
+        }
+
+        if (payload.t === "m") {
+            const exprs = Array.isArray(payload.e) ? payload.e.map((e) => String(e).trim()).filter(Boolean).slice(0, 5) : [];
+            if (exprs.length === 0) return interaction.reply({ content: "Não consegui ler essas rolagens pra rolar de novo.", ephemeral: true });
+
+            const respostas = [];
+            for (const expr of exprs) {
+                const r = interpretarExpressao(expr);
+                if (r.sucesso) respostas.push(r.mensagem);
+            }
+            if (respostas.length === 0) {
+                return interaction.reply({ content: "Não consegui rolar essas expressões de novo.", ephemeral: true });
+            }
+
+            const row = criarBotaoRerollMulti(exprs);
+            return interaction.reply({
+                content: limitarTexto(respostas.join("\n\n")),
+                components: row ? [row] : [],
+                allowedMentions: { parse: [] }
+            });
+        }
+
+        return interaction.reply({ content: "Não consegui rolar de novo.", ephemeral: true });
+    } catch (erro) {
+        console.error("Erro no reroll:", erro);
+        const msg = { content: "Deu erro ao rolar de novo.", ephemeral: true };
+        if (interaction.replied || interaction.deferred) return interaction.followUp(msg).catch(() => {});
+        return interaction.reply(msg).catch(() => {});
+    }
+}
+
+// Trata interações (slash commands + botões).
 client.on("interactionCreate", async interaction => {
+    if (interaction.isButton()) {
+        const payload = decodePayload(interaction.customId);
+        if (!payload) return; // não é nosso botão
+        return responderReroll(interaction, payload);
+    }
+
     if (!interaction.isChatInputCommand()) return;
 
     const comando = comandos.get(interaction.commandName);
@@ -96,12 +159,17 @@ function ehGatilhoGirar(texto) {
         .toLowerCase()
         .normalize("NFD")
         .replace(/\p{Diacritic}/gu, "")
+        .replace(/ɡ/g, "g") // normaliza "g" latino alternativo
         .replace(/[!?.,"'`~]/g, "")
         .replace(/\s+/g, " ")
         .trim();
 
     return (
         t === "girar" ||
+        t === "gira" ||
+        t === "gira ai" ||
+        t === "roda" ||
+        t === "jira" || // variação pedida
         t === "girar dado" ||
         t === "bora jogar" ||
         t === "bora girar" ||
@@ -121,7 +189,7 @@ client.on("messageCreate", async message => {
     const canalConfigurado = obterCanal(message.guild.id);
     const noCanalDoJogo = canalConfigurado && message.channelId === canalConfigurado;
 
-    // Jogo 1000 (girar): somente no canal configurado.
+    // The 1000 (girar): somente no canal configurado.
     if (ehGatilhoGirar(texto)) {
         if (!noCanalDoJogo) return;
         try {
@@ -145,13 +213,22 @@ client.on("messageCreate", async message => {
     const inline = extrairExpressoesInline(texto);
     if (inline.length > 0) {
         const respostas = [];
+        const exprsValidas = [];
         for (const expr of inline.slice(0, 5)) {
             const r = interpretarExpressao(expr);
-            if (r.sucesso) respostas.push(r.mensagem);
+            if (r.sucesso) {
+                respostas.push(r.mensagem);
+                exprsValidas.push(expr);
+            }
         }
         if (respostas.length > 0) {
             try {
-                await message.reply(respostas.join("\n\n"));
+                const row = criarBotaoRerollMulti(exprsValidas);
+                await message.reply({
+                    content: limitarTexto(respostas.join("\n\n")),
+                    components: row ? [row] : [],
+                    allowedMentions: { parse: [] }
+                });
             } catch (erro) {
                 console.error("Erro ao responder rolagem inline:", erro);
             }
@@ -170,7 +247,12 @@ client.on("messageCreate", async message => {
     if (!resultado.sucesso) return;
 
     try {
-        await message.reply(resultado.mensagem);
+        const row = criarBotaoRerollSingle(expr);
+        await message.reply({
+            content: limitarTexto(resultado.mensagem),
+            components: row ? [row] : [],
+            allowedMentions: { parse: [] }
+        });
     } catch (erro) {
         console.error("Erro ao responder rolagem:", erro);
     }
@@ -183,6 +265,3 @@ if (!process.env.DISCORD_TOKEN || !process.env.CLIENT_ID) {
 }
 
 client.login(process.env.DISCORD_TOKEN);
-
-
-

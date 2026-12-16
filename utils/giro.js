@@ -86,7 +86,7 @@ async function executarGiro({ guildId, channelId, user, member, responder, respo
     const canalConfigurado = obterCanal(guildId);
 
     if (canalConfigurado && channelId !== canalConfigurado) {
-        return responderEphemeral("O jogo 1000 só funciona no canal configurado. Use o canal configurado para girar.");
+        return responderEphemeral("O The 1000 só funciona no canal configurado. Use o canal configurado para girar.");
     }
 
     if (canalConfigurado) {
@@ -161,3 +161,4 @@ async function executarGiro({ guildId, channelId, user, member, responder, respo
 }
 
 module.exports = { executarGiro, MAXIMO };
+

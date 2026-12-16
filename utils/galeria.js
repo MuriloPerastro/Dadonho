@@ -3,15 +3,15 @@ const sharp = require("sharp");
 const { listarColecionaveis } = require("./colecao");
 
 const ASSETS_DIR = path.join(__dirname, "..", "assets", "colecionaveis");
-const TEMPLATE = path.join(ASSETS_DIR, "template.png");
+const TEMPLATE = path.join(ASSETS_DIR, "template.webp");
 
 // Slots (2 colunas x 3 linhas) sobre o template 864x1152.
 const SLOTS = [
-    { x: 72,  y: 235, w: 320, h: 270 },
+    { x: 72, y: 235, w: 320, h: 270 },
     { x: 472, y: 235, w: 320, h: 270 },
-    { x: 72,  y: 535, w: 320, h: 270 },
+    { x: 72, y: 535, w: 320, h: 270 },
     { x: 472, y: 535, w: 320, h: 270 },
-    { x: 72,  y: 835, w: 320, h: 270 },
+    { x: 72, y: 835, w: 320, h: 270 },
     { x: 472, y: 835, w: 320, h: 270 }
 ];
 
@@ -35,50 +35,49 @@ function svgLabel(texto, w, h) {
 }
 
 function svgLocked(w, h) {
+    // Totalmente oculto: sem silhueta, só um quadrado com "?".
     return Buffer.from(
         `<svg width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="rgba(0,0,0,0.15)"/>
-                    <stop offset="100%" stop-color="rgba(0,0,0,0.75)"/>
+                    <stop offset="0%" stop-color="#2b2b2b"/>
+                    <stop offset="100%" stop-color="#141414"/>
                 </linearGradient>
             </defs>
             <rect x="0" y="0" width="${w}" height="${h}" rx="14" ry="14" fill="url(#g)"/>
-            <rect x="0" y="0" width="${w}" height="${h}" rx="14" ry="14" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="3"/>
-            <text x="${w / 2}" y="${h / 2 - 8}" font-size="54" font-family="Arial, sans-serif" fill="rgba(255,255,255,0.85)" text-anchor="middle">?</text>
-            <text x="${w / 2}" y="${h / 2 + 32}" font-size="20" font-family="Arial, sans-serif" fill="rgba(255,255,255,0.85)" text-anchor="middle">BLOQUEADO</text>
+            <rect x="10" y="10" width="${w - 20}" height="${h - 20}" rx="10" ry="10" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="3"/>
+            <text x="${w / 2}" y="${h / 2 + 18}" font-size="96" font-family="Arial, sans-serif" fill="rgba(255,255,255,0.92)" text-anchor="middle">?</text>
         </svg>`
     );
 }
 
 async function renderSlot(item, desbloqueado, slot) {
-    const arquivo = path.join(ASSETS_DIR, item.arquivo);
-    let img = sharp(arquivo).resize(slot.w, slot.h, { fit: "cover", position: "centre" });
+    const layers = [];
 
-    if (!desbloqueado) {
-        img = img.grayscale().modulate({ brightness: 0.35 });
-    }
+    if (desbloqueado) {
+        const arquivo = path.join(ASSETS_DIR, item.arquivo);
+        const base = await sharp(arquivo)
+            .resize(slot.w, slot.h, { fit: "cover", position: "centre" })
+            .png()
+            .toBuffer();
+        layers.push({ input: base, left: 0, top: 0 });
 
-    const base = await img.png().toBuffer();
+        const borda = Buffer.from(
+            `<svg width="${slot.w}" height="${slot.h}" xmlns="http://www.w3.org/2000/svg">
+                <rect x="1" y="1" width="${slot.w - 2}" height="${slot.h - 2}" rx="14" ry="14" fill="none" stroke="rgba(255,215,0,0.9)" stroke-width="4"/>
+            </svg>`
+        );
+        layers.push({ input: borda, left: 0, top: 0 });
 
-    const layers = [{ input: base, left: 0, top: 0 }];
-
-    const borda = Buffer.from(
-        `<svg width="${slot.w}" height="${slot.h}" xmlns="http://www.w3.org/2000/svg">
-            <rect x="1" y="1" width="${slot.w - 2}" height="${slot.h - 2}" rx="14" ry="14" fill="none" stroke="${desbloqueado ? "rgba(255,215,0,0.9)" : "rgba(255,255,255,0.25)"}" stroke-width="4"/>
-        </svg>`
-    );
-    layers.push({ input: borda, left: 0, top: 0 });
-
-    if (!desbloqueado) {
-        layers.push({ input: svgLocked(slot.w, slot.h), left: 0, top: 0 });
-    } else {
         const labelH = 38;
         layers.push({
             input: svgLabel(item.nome, slot.w - 20, labelH),
             left: 10,
             top: slot.h - labelH - 10
         });
+    } else {
+        // Oculto: sem silhueta, sem mostrar a imagem.
+        layers.push({ input: svgLocked(slot.w, slot.h), left: 0, top: 0 });
     }
 
     return sharp({
@@ -120,3 +119,4 @@ function caminhoImagemColecionavel(item) {
 }
 
 module.exports = { gerarImagemGaleria, caminhoImagemColecionavel };
+

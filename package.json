@@ -1,7 +1,7 @@
-{
+﻿{
   "name": "dadonho",
   "version": "1.0.0",
-  "description": "Bot de Discord para rolagens de dados de RPG, com giro diário, ranking e bônus por cargo.",
+  "description": "Bot de Discord para rolagens de dados de RPG, com giro diÃ¡rio, ranking e bÃ´nus por cargo.",
   "main": "index.js",
   "type": "commonjs",
   "scripts": {
@@ -24,3 +24,4 @@
     "sharp": "^0.35.6"
   }
 }
+

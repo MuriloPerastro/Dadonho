@@ -49,25 +49,11 @@ function registrarRecorde(guildId, usuarioId, nome) {
     salvarRanking(rankings);
 }
 
-function obterRanking(guildId) {
-    const rankings = lerRanking();
-    const jogadores = Object.entries(rankings[guildId] || {});
-
-    return jogadores
-        .map(([usuarioId, dados]) => ({
-            usuarioId,
-            nome: dados?.nome || "Jogador",
-            total: Number(dados?.total) || 0,
-            ultimoRecorde: dados?.ultimoRecorde || dados?.ultimo100 || null
-        }))
-        .sort((a, b) => {
-            if (b.total !== a.total) return b.total - a.total;
-            return (b.ultimoRecorde || 0) - (a.ultimoRecorde || 0);
-        });
-}
+// (ranking público removido; registro interno de 1000 mantido)
 
 module.exports = {
     registrarRecorde,
-    registrar100: registrarRecorde,
-    obterRanking
+    registrar100: registrarRecorde
 };
+
+

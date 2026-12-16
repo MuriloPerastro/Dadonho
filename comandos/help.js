@@ -9,10 +9,10 @@ module.exports = {
         const mensagem = [
             "**MANUAL DO DADONHO**",
             "",
-            "**Jogo 1000 (somente no canal configurado)**",
-            "Digite `girar`, `girar dado` ou `BORA JOGAR` para fazer o giro (1 a 1000).",
+            "**The 1000 (somente no canal configurado)**",
+            "Digite `girar`, `gira`, `gira ai`, `roda`, `jira`, `girar dado` ou `BORA JOGAR` para fazer o giro (1 a 1000).",
             "Você também pode usar `/girar`.",
-            "`/rank` - mostra o ranking de resultados 1000.",
+            "`/ficha` - mostra sua galeria de figures colecionáveis.",
             "`/semmeme` - alterna o modo sem meme.",
             "",
             "**Rolagens (em qualquer canal)**",
@@ -24,10 +24,12 @@ module.exports = {
             "`4dF` (dado Fate)",
             "Inline: `ataque [d20+5] dano [2d6+3]`",
             "Contas: `r204+434-23`",
+            "Use o botão **Rolar de novo** nas respostas para repetir a rolagem.",
             "",
             "**Configuração (admin)**",
-            "`/configurar` - configura o canal de rolagens.",
+            "`/configurar` - configura o canal do The 1000.",
             "`/bonus ativar|desativar|adicionar|remover|listar`",
+            "`/colecao desbloquear/bloquear/ver` - gerencia figures (admin).",
             "",
             "**Administração**",
             "`/resetgiro` - libera o giro de um jogador.",
@@ -40,5 +42,3 @@ module.exports = {
         });
     }
 };
-
-
