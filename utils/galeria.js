@@ -1,5 +1,4 @@
 ﻿const path = require("node:path");
-const sharp = require("sharp");
 const { listarColecionaveis } = require("./colecao");
 
 const ASSETS_DIR = path.join(__dirname, "..", "assets", "colecionaveis");
@@ -14,6 +13,19 @@ const SLOTS = [
     { x: 72, y: 835, w: 320, h: 270 },
     { x: 472, y: 835, w: 320, h: 270 }
 ];
+
+let _sharp;
+function getSharp() {
+    if (_sharp !== undefined) return _sharp;
+    try {
+        // sharp é opcional: requer Node >= 20.9.0. Em hosts com Node antigo, cai no fallback de texto.
+        _sharp = require("sharp");
+    } catch (e) {
+        console.warn("[galeria] sharp indisponível (galeria em imagem desativada):", e.message);
+        _sharp = null;
+    }
+    return _sharp;
+}
 
 function escapeXml(texto) {
     return String(texto)
@@ -51,7 +63,7 @@ function svgLocked(w, h) {
     );
 }
 
-async function renderSlot(item, desbloqueado, slot) {
+async function renderSlot(sharp, item, desbloqueado, slot) {
     const layers = [];
 
     if (desbloqueado) {
@@ -89,6 +101,11 @@ async function renderSlot(item, desbloqueado, slot) {
 }
 
 async function gerarImagemGaleria(_guildId, _userId, desbloqueadosMap) {
+    const sharp = getSharp();
+    if (!sharp) {
+        throw new Error("sharp_unavailable");
+    }
+
     const itens = listarColecionaveis();
     const template = sharp(TEMPLATE).resize(864, 1152, { fit: "cover" });
     const composites = [];
@@ -97,7 +114,7 @@ async function gerarImagemGaleria(_guildId, _userId, desbloqueadosMap) {
         const item = itens[i];
         const slot = SLOTS[i];
         const desbloqueado = Boolean(desbloqueadosMap[item.id]);
-        const buf = await renderSlot(item, desbloqueado, slot);
+        const buf = await renderSlot(sharp, item, desbloqueado, slot);
         composites.push({ input: buf, left: slot.x, top: slot.y });
     }
 
@@ -118,5 +135,4 @@ function caminhoImagemColecionavel(item) {
     return path.join(ASSETS_DIR, item.arquivo);
 }
 
-module.exports = { gerarImagemGaleria, caminhoImagemColecionavel };
-
+module.exports = { gerarImagemGaleria, caminhoImagemColecionavel, getSharp };

@@ -30,16 +30,16 @@ module.exports = {
 
         try {
             const png = await gerarImagemGaleria(interaction.guildId, alvo.id, desbloqueados);
-            const arquivo = new AttachmentBuilder(png, { name: `ficha-${alvo.id}.png` });
+            const arquivo = new AttachmentBuilder(png, { name: "ficha-" + alvo.id + ".png" });
             await interaction.editReply({
-                content: `Galeria de **${alvo.globalName || alvo.username}** — ${qtd}/${itens.length} figures desbloqueadas.`,
+                content: "Galeria de **" + (alvo.globalName || alvo.username) + "** — " + qtd + "/" + itens.length + " figures desbloqueadas.",
                 files: [arquivo]
             });
         } catch (erro) {
-            console.error("Erro ao gerar ficha:", erro);
-            const lista = itens.map((i) => `${desbloqueados[i.id] ? "✅" : "🔒"} ${i.nome}`).join("\n");
+            console.error("Erro ao gerar ficha (usando fallback texto):", erro.message || erro);
+            const lista = itens.map((i) => (desbloqueados[i.id] ? "✅ " + i.nome : "🔒 ??? (bloqueado)")).join("\n");
             await interaction.editReply({
-                content: `Galeria de **${alvo.globalName || alvo.username}** — ${qtd}/${itens.length}\n\n${lista}`
+                content: "Galeria de **" + (alvo.globalName || alvo.username) + "** — " + qtd + "/" + itens.length + " figures desbloqueadas.\n\n" + lista + "\n\n-# (Visual em imagem indisponível neste host; atualize o Node para >= 20 para ver a galeria em imagem.)"
             });
         }
     }
