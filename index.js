@@ -236,13 +236,16 @@ client.on("messageCreate", async message => {
         return;
     }
 
-    // Rolagem direta: "d20", "1d20+5 to hit", "2#1d20+4+2+23"
-    // Também aceita prefixo "r" para matemática/rolagem (ex: r434-34, r 1d20+5)
-    const pareceMathR = /^r\s*[-+(\d]/i.test(texto);
-    const pareceRolagem = /^(\d+\s*#\s*)?(\d*)d(\d+|f)\b/i.test(texto) || pareceMathR;
+    // Rolagem direta: "d20", "4d6kh3", "6#4d6kh3", "1d20+5 to hit", "2#1d20+4+2+23", "B6", "s#4d6"
+    // Prefixo "r" ou "&" libera matemática/rolagem (ex: r434-34, & 2+2, r 1d20+5)
+    const mathPrefix = /^[r&]\s*[-+(\d]/i.test(texto);
+    const pareceRolagem =
+        mathPrefix ||
+        /^(?:s#\s*\S|\d+\s*#\s*\S|\d*d(?:\d+|f))/i.test(texto) ||
+        /^[BGW]\s*\d+\s*!?(?=\s|$|[+\-*/()])/.test(texto);
     if (!pareceRolagem) return;
 
-    const expr = pareceMathR ? texto.replace(/^r\s*/i, "").trim() : texto;
+    const expr = mathPrefix ? texto.replace(/^[r&]\s*/i, "").trim() : texto;
     const resultado = interpretarExpressao(expr);
     if (!resultado.sucesso) return;
 

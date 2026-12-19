@@ -6,9 +6,37 @@
 const {
     definirBonusAtivo,
     definirBonusCargo,
-    removerBonusCargo
+    definirBonusVarios,
+    removerBonusCargo,
+    interpretarListaBonus
 } = require("../utils/bonus");
 const { obterConfiguracao } = require("../utils/configuracoes");
+
+function normalizarNome(texto) {
+    return String(texto || "")
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "")
+        .toLowerCase()
+        .trim();
+}
+
+function resolverCargo(guild, ref) {
+    const cache = guild.roles.cache;
+    const bruto = String(ref || "").trim();
+
+    const mencao = bruto.match(/^<@&(\d+)>$/);
+    if (mencao) return cache.get(mencao[1]) || null;
+
+    if (/^\d{15,25}$/.test(bruto)) {
+        const porId = cache.get(bruto);
+        if (porId) return porId;
+    }
+
+    const alvo = normalizarNome(bruto.replace(/^@/, ""));
+    if (!alvo) return null;
+
+    return cache.find((cargo) => normalizarNome(cargo.name) === alvo) || null;
+}
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -41,6 +69,17 @@ module.exports = {
                         .setDescription("Valor do bônus.")
                         .setMinValue(1)
                         .setMaxValue(999)
+                        .setRequired(true)
+                )
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName("adicionar-varios")
+                .setDescription("Define o bônus de vários cargos de uma vez.")
+                .addStringOption(option =>
+                    option
+                        .setName("lista")
+                        .setDescription("Ex: @Cargo1 5, @Cargo2 10 (vírgula, ; ou linha; também nome do cargo)")
                         .setRequired(true)
                 )
         )
@@ -96,6 +135,49 @@ module.exports = {
 
             return interaction.reply({
                 content: `O cargo ${cargo} agora concede **+${valor}** de bônus.`,
+                ephemeral: true
+            });
+        }
+
+        if (acao === "adicionar-varios") {
+            const lista = interaction.options.getString("lista", true);
+            const { itens, erros } = interpretarListaBonus(lista);
+            const validos = [];
+
+            for (const item of itens) {
+                const cargo = resolverCargo(interaction.guild, item.ref);
+                if (!cargo) {
+                    erros.push(`Cargo não encontrado: \`${item.ref}\``);
+                    continue;
+                }
+                validos.push({ cargoId: cargo.id, valor: item.valor, nome: `${cargo}` });
+            }
+
+            if (validos.length === 0) {
+                return interaction.reply({
+                    content: `Não consegui aplicar nenhum bônus.\n${erros.join("\n")}`,
+                    ephemeral: true
+                });
+            }
+
+            const resultados = definirBonusVarios(
+                servidorId,
+                validos.map(({ cargoId, valor }) => ({ cargoId, valor }))
+            );
+
+            const linhas = resultados.map((r, i) => `${validos[i].nome} agora concede **+${r.valor}**`);
+            const configuracao = obterConfiguracao(servidorId);
+
+            let resposta = `**Bônus atualizados**\n${linhas.join("\n")}`;
+            if (!configuracao.bonusAtivo) {
+                resposta += "\n-# Os bônus por cargo estão desativados. Use `/bonus ativar` para ativar.";
+            }
+            if (erros.length > 0) {
+                resposta += `\n\n**Ignorados:**\n${erros.join("\n")}`;
+            }
+
+            return interaction.reply({
+                content: resposta,
                 ephemeral: true
             });
         }
