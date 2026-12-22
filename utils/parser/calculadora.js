@@ -1,4 +1,4 @@
-﻿const { rolarDadosModificados } = require("./modificadores");
+const { rolarDadosModificados } = require("./modificadores");
 
 // Lê os modificadores colados logo depois do dado:
 // !, !Z, kh/kl/dh/dl/k/d + N, cZ, ns e ajustes por dado (++N / --N).

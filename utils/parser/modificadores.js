@@ -1,4 +1,4 @@
-﻿const { rolarDados } = require("./rolador");
+const { rolarDados } = require("./rolador");
 
 function rolarFate() {
     const mapa = [-1, -1, 0, 0, 1, 1];

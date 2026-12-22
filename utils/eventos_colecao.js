@@ -1,4 +1,4 @@
-﻿const { randomInt } = require("node:crypto");
+const { randomInt } = require("node:crypto");
 const { COLECIONAVEIS } = require("./colecao");
 
 // Eventos de colecionaveis (por giro do The 1000).

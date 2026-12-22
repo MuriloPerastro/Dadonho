@@ -1,4 +1,4 @@
-﻿const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 
 function encodePayload(payload) {
     // payload: { t: 's', e: '1d20+5' } or { t: 'm', e: ['d20','2d6'] }

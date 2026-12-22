@@ -1,4 +1,4 @@
-﻿const { SlashCommandBuilder, PermissionFlagsBits } = require("discord.js");
+const { SlashCommandBuilder, PermissionFlagsBits } = require("discord.js");
 const { listarColecionaveis, desbloquearItem, bloquearItem, obterDesbloqueados } = require("../utils/colecao");
 
 function podeGerenciar(interaction) {

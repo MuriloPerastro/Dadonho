@@ -1,4 +1,4 @@
-﻿const fs = require("node:fs");
+const fs = require("node:fs");
 const path = require("node:path");
 
 const caminhoArquivo = path.join(__dirname, "..", "dados", "colecoes.json");

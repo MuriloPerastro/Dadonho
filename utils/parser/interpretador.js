@@ -1,4 +1,4 @@
-﻿const { calcularExpressao } = require("./calculadora");
+const { calcularExpressao } = require("./calculadora");
 
 function formatarValor(valor, lados, mantido, critRange = null) {
     const isFate = lados === "F" || lados === "f";

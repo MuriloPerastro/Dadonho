@@ -1,4 +1,4 @@
-﻿const { SlashCommandBuilder } = require("discord.js");
+const { SlashCommandBuilder } = require("discord.js");
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -32,6 +32,7 @@ module.exports = {
             "`/bonus ativar|desativar|adicionar|adicionar-varios|remover|listar`",
             "`/bonus adicionar-varios lista:@Cargo1 5, @Cargo2 10` - define vários bônus de uma vez.",
             "`/colecao desbloquear/bloquear/ver` - gerencia figures (admin).",
+            "As configurações são salvas automaticamente no Discord e restauradas após deploy.",
             "",
             "**Administração**",
             "`/resetgiro` - libera o giro de um jogador.",

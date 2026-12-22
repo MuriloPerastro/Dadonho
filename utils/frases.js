@@ -1,4 +1,4 @@
-﻿// Frases do Giro 1000 - Dadonho (velho bebado, nerd, sujo, caotico)
+// Frases do Giro 1000 - Dadonho (velho bebado, nerd, sujo, caotico)
 // Placeholders: {X} = resultado, {PLAYER} = quem girou, {PREV} = quem girou antes, {TEMPO} = tempo restante
 // Tom: totalmente aleatorio (nao depende do numero). Formatacao Discord liberada.
 
@@ -161,14 +161,66 @@ const frasesEventoGeral = [
 ];
 
 const frasesCooldown = [
-  "calma, putinha ansiosa. falta **{TEMPO}** pra tu girar de novo, porra. *o Dadonho vomita no canto* ...ignora isso.",
-  "HIC! ô filho da puta apressado, segura a fome aí. ainda falta **{TEMPO}**. o dado tá dormindo, eu tô dormindo, vai te foder.",
-  "tá com coceira no dedo, caralho? volta em **{TEMPO}**. *o velho abana a mão suja* xô, xô, viciado do caralho.",
-  "opa opa opa, calma aí speedrunner de merda. cooldown de **{TEMPO}**. nem em speedrun de Minecraft tu rushava assim.",
-  "o dado tá de ressaca junto comigo. volta em **{TEMPO}**, desgraça. *Dadonho soluça e abraça a garrafa*",
-  "AÍ NÃO, PORRA. tu já girou. espera **{TEMPO}**. vai tomar uma água, tocar uma grama, ver um anime... sei lá, vive.",
-  "*o velho te empurra com o pé* sai daqui, carente. **{TEMPO}** ainda. eu sou um dado, não tua mãe.",
-  "nice try, filho da puta. mas não. faltam **{TEMPO}**. nem com Stand de JoJo tu pula esse cooldown."
+  "calma, {PLAYER}, seu ansioso do caralho. falta **{TEMPO}** pra tu girar de novo, porra. *o Dadonho vomita no canto* ...ignora isso.",
+  "HIC! ô {PLAYER}, filho da puta apressado, segura a fome aí. ainda falta **{TEMPO}**. o dado tá dormindo, eu tô dormindo, vai te foder.",
+  "tá com coceira no dedo, {PLAYER}? volta em **{TEMPO}**. *o velho abana a mão suja* xô, xô, viciado do caralho.",
+  "opa opa opa, {PLAYER}, calma aí speedrunner de merda. cooldown de **{TEMPO}**. nem em speedrun de Minecraft tu rushava assim.",
+  "o dado tá de ressaca junto comigo, {PLAYER}. volta em **{TEMPO}**, desgraça. *Dadonho soluça e abraça a garrafa*",
+  "AÍ NÃO, PORRA, {PLAYER}. tu já girou. espera **{TEMPO}**. vai tomar uma água, tocar uma grama, ver um anime... sei lá, vive.",
+  "*o velho te empurra com o pé* sai daqui, {PLAYER}, carente. **{TEMPO}** ainda. eu sou um dado, não tua mãe.",
+  "nice try, {PLAYER}, filho da puta. mas não. faltam **{TEMPO}**. nem com Stand de JoJo tu pula esse cooldown.",
+
+  // Mais 50, variando gritaria, demora, nome do jogador, dono/autoridade e "precoce".
+  "# CALMA, PORRA! AINDA FALTAM **{TEMPO}**, {PLAYER}! TÁ ACHANDO QUE O DADO É MOTOR DE APOSTA, SEU PRECOCE DO CARALHO?",
+  "**{PLAYER}**, SEU APRESSADINHO DE MERDA! **{TEMPO}**! O {DONO} TÁ VENDO ISSO E RINDO DA TUA CARA. SENTA!",
+  "*o Dadonho demora, cochila no balcão, acorda com um susto* ...QUE? QUEM? AH, {PLAYER}. NÃO. **{TEMPO}** AINDA. VAI TOMAR UM SUCO, PRECOCE.",
+  "Ô {DONO}, CHAMA O {AUTORIDADE} AQUI! O {PLAYER} TÁ COM FOME DE DADO E AINDA FALTAM **{TEMPO}**. QUE VERGONHA, PORRA.",
+  "HIC! *grita do fundo do boteco* **{PLAYER} QUER GIRAR ANTES DA HORA, GENTE!** FALTAM **{TEMPO}**! OLHA A CARA DE PRECOCE DO DESGRAÇADO!",
+  "**{TEMPO}**, {PLAYER}. **{TEMPO}**. EU FALEI DEVAGAR PRA TU ENTENDER, SEU PRECOCE SURDO DO CARALHO?",
+  "*som de modem discado* ...prrrim... ...prrrim... **{PLAYER}**, teu giro ainda não carregou. Volta em **{TEMPO}**. Internet do bar é uma bosta.",
+  "{PLAYER}, o {AUTORIDADE} mandou avisar: \"para de ser precoce, porra\". **{TEMPO}** e nem um segundo menos.",
+  "# {PLAYER}, SEU PRECOCE! **{TEMPO}**! EU TÔ BÊBADO, MAS NÃO TÔ TÃO BÊBADO PRA ESQUECER QUE TU JÁ GIROU!",
+  "calma aí, {PLAYER}. **{TEMPO}**. *o Dadonho te olha de cima a baixo* ansiedade desse tamanho e nem pra esperar o cooldown. patético.",
+  "**{PLAYER}**, o {DONO} tá te chamando no privado pra falar que tu é um apressadinho do caralho. **{TEMPO}**.",
+  "*o velho some por 10 minutos* ...voltei. esqueci que tu tava aqui, {PLAYER}. **{TEMPO}** ainda, seu precoce.",
+  "Ó O PRECOCE DO {PLAYER} QUERENDO GIRAR DE NOVO! **{TEMPO}**! CHAMA O {AUTORIDADE} PRA VER ESSA VERGONHA!",
+  "**{PLAYER}**, nem o {DONO} gira duas vezes por dia. **{TEMPO}**. Tu não é especial, seu bosta.",
+  "*Dadonho demora uma eternidade, volta com a garrafa na mão* ...tu ainda aqui, {PLAYER}? **{TEMPO}**. VAI FAZER ALGO DA VIDA.",
+  "HIC! **{PLAYER}**, SEU PRECOCE! AINDA FALTAM **{TEMPO}**! EU JÁ VI FILHOTE DE POMBO COM MAIS PACIÊNCIA!",
+  "{PLAYER}, o {AUTORIDADE} falou que se tu tentar girar de novo antes de **{TEMPO}** ele te rebaixa de cargo. E olha que ele nem sabe o que tá fazendo.",
+  "**{TEMPO}**, {PLAYER}! **{TEMPO}**! TÁ SURDO? EU NÃO VOU REPETIR. ...tá bom, repito: **{TEMPO}**.",
+  "*o Dadonho te responde 3 horas depois* ...ah, era tu, {PLAYER}? **{TEMPO}** ainda. desculpa a demora, tava morto.",
+  "CHAMA O {DONO} E O {AUTORIDADE} PRA VER O {PLAYER} SENDO PRECOCE! **{TEMPO}**! QUE FEIO, CARALHO!",
+  "{PLAYER}, teu relógio tá quebrado? **{TEMPO}** ainda, seu precoce. Vai ver se eu tô na esquina.",
+  "**{PLAYER}**, O DADO TÁ DORMINDO! **{TEMPO}**! NÃO ACORDA O DADO, SEU APPRESSADO DO CARALHO!",
+  "*o velho demora, resmunga, derruba uma cadeira* ...**{TEMPO}**, {PLAYER}. E antes que pergunte: sim, eu tô te achando um precoce de merda.",
+  "{PLAYER}, o {DONO} já sabe que tu é ansioso. O {AUTORIDADE} também. O servidor inteiro sabe. **{TEMPO}**, seu precoce.",
+  "# **{PLAYER}**, SEU PRECOCE! **{TEMPO}**! NEM O DADO AGUENTA ESSA FOME DE GIRO!",
+  "*Dadonho demora pra responder, olha o teto, conta moscas* ...**{TEMPO}**. É isso, {PLAYER}. Fim do comunicado.",
+  "{PLAYER}, o {AUTORIDADE} mandou um recado: \"se esse precoce tentar girar de novo, chama o {DONO}\". **{TEMPO}**.",
+  "HIC! **{PLAYER}**, TU É O PRECOCE MAIS PRECOCE QUE JÁ PASSOU POR AQUI! **{TEMPO}**! ORGULHO DE BOTECO!",
+  "**{TEMPO}**, {PLAYER}. *o Dadonho te dá um tapa na testa* ACORDA, SEU APPRESSADINHO. O DADO NÃO É TUA MÃE.",
+  "Ô {DONO}, o {PLAYER} tá achando que o giro é buffet livre! **{TEMPO}** ainda, e o {AUTORIDADE} tá rindo.",
+  "*o Dadonho responde com voz de quem acabou de acordar* ...{PLAYER}... **{TEMPO}**... para de ser precoce... *volta a dormir*",
+  "{PLAYER}, SEU PRECOCE DO CARALHO, **{TEMPO}**! EU JÁ TE EXPLIQUEI ISSO UMA VEZ. TU TEM MEMÓRIA DE PEIXE?",
+  "**{PLAYER}** tentou girar antes da hora. O {DONO} viu. O {AUTORIDADE} viu. Até o cachorro do bar viu. **{TEMPO}**, seu bosta.",
+  "# CALMA, {PLAYER}! **{TEMPO}**! TÁ PARECENDO JOGADOR DE LOL QUE DÁ FLASH PRA MORRER MAIS RÁPIDO!",
+  "*o velho demora, abre o armário, fecha, esquece por que abriu* ...ah, {PLAYER}. **{TEMPO}**. Ainda. Precoce.",
+  "{PLAYER}, o {AUTORIDADE} falou que teu apelido agora é \"Precoce\". **{TEMPO}** pra tu pensar no que fez.",
+  "**{TEMPO}**, {PLAYER}, SEU PRECOCE! **{TEMPO}**! E NÃO ADIANTA CHORAR PRO {DONO}, ELE TÁ DO MEU LADO RINDO!",
+  "HIC! {PLAYER}, tu já girou hoje? ENTÃO POR QUE TÁ AQUI, SEU APPRESSADO? **{TEMPO}**. SOME.",
+  "*Dadonho te responde depois de 5 minutos de silêncio* ...desculpa, {PLAYER}, tava pensando na vida. **{TEMPO}** ainda. Precoce do caralho.",
+  "{PLAYER}, o {DONO} pediu pra eu te dizer que ele tem vergonha de ti. O {AUTORIDADE} concordou. **{TEMPO}**.",
+  "**{PLAYER}**, SEU PRECOCE! **{TEMPO}**! EU NÃO SOU MÁQUINA DE GIRO, PORRA! ...tá, eu sou, mas ainda não.",
+  "CHAMA O {AUTORIDADE}! O {PLAYER} TÁ TENDO UM SURTO DE ANSIEDADE! **{TEMPO}**! ISSO NÃO É NORMAL, NEM PRA BÊBADO!",
+  "{PLAYER}, **{TEMPO}**. *o Dadonho demora, se coça, olha pro nada* ...é isso. Precoce.",
+  "# **{PLAYER}**, SEU APPRESSADINHO DE MERDA! **{TEMPO}**! O {DONO} TÁ VENDO E NÃO VAI TE DEFENDER!",
+  "*o velho demora tanto que esquece a frase* ...{PLAYER}... **{TEMPO}**... precoce... *arrotão*",
+  "{PLAYER}, o {AUTORIDADE} mandou um áudio de 4 minutos só rindo de tu. **{TEMPO}**, seu precoce.",
+  "**{TEMPO}**, {PLAYER}! NEM O {DONO} TE AGUENTA MAIS! VAI TOMAR UM BANHO, APPRESSADO!",
+  "*Dadonho demora, volta com um sanduíche* ...{PLAYER}, tu ainda tá aí? **{TEMPO}**. Come um lanche e relaxa, precoce.",
+  "Ô {PLAYER}, SEU PRECOCE, **{TEMPO}**! EU JÁ VI CRIANÇA DE 5 ANOS COM MAIS AUTOCONTROLE!",
+  "**{PLAYER}**, O {DONO} E O {AUTORIDADE} MANDARAM UM RECADO: \"**{TEMPO}** E PARA DE SER PRECOCE, CARALHO\"."
 ];
 
 module.exports = {

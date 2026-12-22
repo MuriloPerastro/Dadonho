@@ -1,4 +1,4 @@
-﻿function formatarResultado(resultado) {
+function formatarResultado(resultado) {
     const dados = resultado.resultados.join(", ");
     return [
         `Rolagem: ${resultado.quantidade}d${resultado.lados}`,

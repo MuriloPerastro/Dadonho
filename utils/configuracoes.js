@@ -1,4 +1,4 @@
-﻿const fs = require("node:fs");
+const fs = require("node:fs");
 const path = require("node:path");
 
 const caminhoArquivo = path.join(__dirname, "..", "dados", "configuracoes.json");
@@ -35,9 +35,17 @@ function atualizarConfiguracao(guildId, novosDados) {
     const configuracoes = lerConfiguracoes();
     configuracoes[guildId] = {
         ...(configuracoes[guildId] || {}),
-        ...novosDados
+        ...novosDados,
+        atualizadoEm: Date.now()
     };
     salvarConfiguracoes(configuracoes);
+
+    // Mantém uma cópia no Discord para sobreviver a deploys que apagam a pasta dados/.
+    try {
+        require("./persistencia").agendarPersistencia(guildId);
+    } catch (erro) {
+        console.error("[persistencia] não foi possível agendar o backup:", erro.message);
+    }
 }
 
 function salvarCanal(guildId, canalId) {
@@ -49,6 +57,8 @@ function obterCanal(guildId) {
 }
 
 module.exports = {
+    lerConfiguracoes,
+    salvarConfiguracoes,
     obterConfiguracao,
     atualizarConfiguracao,
     salvarCanal,

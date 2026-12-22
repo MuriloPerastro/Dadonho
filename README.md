@@ -1,4 +1,4 @@
-﻿# Dadonho
+# Dadonho
 
 Bot de Discord para rolagens de dados no chat e para um The 1000 (giro diário de 1 a 1000), com galeria de figures colecionáveis e bônus por cargo.
 
@@ -50,6 +50,7 @@ Limites: até 100 dados por mensagem, dados com no mínimo 2 lados (ou `dF`) e e
 - Quando o resultado final é **1000**, registra o feito.
 - Eventos raros no giro podem desbloquear **figures colecionáveis**.
 - Modo sem meme por usuário (`/semmeme`) para ocultar as frases.
+- Quem tenta girar antes da hora recebe uma das **58 frases de cooldown**, com gritaria, xingamento, nome do jogador e menções ao dono/autoridade do servidor.
 
 ### Galeria de figures
 
@@ -91,6 +92,14 @@ No `/bonus adicionar-varios`, separe cada cargo por vírgula, ponto e vírgula o
 |---|---|
 | `/resetgiro usuario:@Usuario` | Libera o giro diário de um jogador. |
 | `/girofeito usuario:@Usuario` | Aplica 24h de espera ao giro de um jogador. |
+
+## Persistência das configurações
+
+O canal do The 1000, o status dos bônus e os cargos com bônus são salvos em `dados/configuracoes.json` **e também em uma mensagem de backup no Discord**. Se um deploy apagar a pasta `dados/`, o Dadonho restaura as configurações automaticamente ao iniciar.
+
+- O backup é feito em um canal chamado `dadonho-config` (se existir), no canal definido em `DADONHO_CONFIG_CHANNEL_ID` ou no primeiro canal onde o bot pode enviar mensagens.
+- Para um lugar fixo e fácil de achar, crie um canal privado `#dadonho-config` e dê ao bot permissão de ver, enviar e ler mensagens.
+- Para o Dadonho descobrir a pessoa com o maior cargo do servidor (e não só o dono), ative **Server Members Intent** no Discord Developer Portal e defina `DADONHO_MEMBERS_INTENT=true` no `.env`.
 
 ## Como usar
 

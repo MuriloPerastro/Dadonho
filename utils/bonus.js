@@ -1,4 +1,4 @@
-﻿const {
+const {
     obterConfiguracao,
     atualizarConfiguracao
 } = require("./configuracoes");

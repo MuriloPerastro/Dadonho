@@ -1,4 +1,4 @@
-﻿const { SlashCommandBuilder, AttachmentBuilder } = require("discord.js");
+const { SlashCommandBuilder, AttachmentBuilder } = require("discord.js");
 const { gerarImagemGaleria } = require("../utils/galeria");
 const { obterDesbloqueados, listarColecionaveis } = require("../utils/colecao");
 

@@ -1,4 +1,4 @@
-﻿const { randomInt } = require("node:crypto");
+const { randomInt } = require("node:crypto");
 
 // Rola uma quantidade de dados com N lados.
 function rolarDados(quantidade, lados) {

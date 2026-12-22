@@ -1,4 +1,4 @@
-﻿const { rolarDados } = require("./rolador");
+const { rolarDados } = require("./rolador");
 
 // Valida e interpreta uma expressão simples de dados (NdN).
 function validarExpressao(expressao) {

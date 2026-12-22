@@ -1,4 +1,4 @@
-﻿const path = require("node:path");
+const path = require("node:path");
 const { listarColecionaveis } = require("./colecao");
 
 const ASSETS_DIR = path.join(__dirname, "..", "assets", "colecionaveis");

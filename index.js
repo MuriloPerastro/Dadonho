@@ -1,4 +1,4 @@
-﻿const { interpretarExpressao } = require("./utils/parser/interpretador");
+const { interpretarExpressao } = require("./utils/parser/interpretador");
 const { Client, GatewayIntentBits } = require("discord.js");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -7,13 +7,20 @@ require("dotenv").config();
 
 const { obterCanal } = require("./utils/configuracoes");
 const { executarGiro } = require("./utils/giro");
+const persistencia = require("./utils/persistencia");
 const { criarBotaoRerollSingle, criarBotaoRerollMulti, decodePayload } = require("./utils/reroll");
 
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.MessageContent
+        GatewayIntentBits.MessageContent,
+        // Opcional: necessário para descobrir a pessoa com maior cargo.
+        // Ative "Server Members Intent" no Developer Portal e defina
+        // DADONHO_MEMBERS_INTENT=true no .env.
+        ...(process.env.DADONHO_MEMBERS_INTENT === "true"
+            ? [GatewayIntentBits.GuildMembers]
+            : [])
     ]
 });
 
@@ -34,11 +41,15 @@ for (const arquivo of arquivos) {
     comandos.set(comando.data.name, comando);
 }
 
-client.once("ready", () => {
+client.once("ready", async () => {
     console.log("--------------------------------");
     console.log("Dadonho está acordado!");
     console.log(`Logado como: ${client.user.tag}`);
     console.log(`Comandos carregados: ${comandos.size}`);
+
+    // Restaura canal/bônus/cargos de um backup no Discord antes de atender mensagens.
+    await persistencia.iniciar(client);
+    console.log("Configurações carregadas/verificadas.");
     console.log("--------------------------------");
 });
 
@@ -107,6 +118,9 @@ client.on("interactionCreate", async interaction => {
     }
 
     if (!interaction.isChatInputCommand()) return;
+
+    // Garante que as configurações foram restauradas antes de /girar, /bonus etc.
+    await persistencia.aguardar();
 
     const comando = comandos.get(interaction.commandName);
     if (!comando) return;
@@ -183,6 +197,9 @@ client.on("messageCreate", async message => {
     if (message.author.bot) return;
     if (!message.guild) return;
 
+    // Em um deploy novo o arquivo local pode estar vazio; espera o backup do Discord.
+    await persistencia.aguardar();
+
     const texto = normalizarConteudo(message);
     if (!texto) return;
 
@@ -196,9 +213,10 @@ client.on("messageCreate", async message => {
             await executarGiro({
                 guildId: message.guild.id,
                 channelId: message.channelId,
+                guild: message.guild,
                 user: message.author,
                 member: message.member,
-                responderEphemeral: (content) => message.reply({ content, allowedMentions: { parse: [] } }),
+                responderEphemeral: (content, opts = {}) => message.reply({ content, allowedMentions: { parse: [] }, ...opts }),
                 responder: (content, opts = {}) => message.reply({ content, ...opts }),
                 responderFollowUp: (payload) => message.channel.send(payload)
             });

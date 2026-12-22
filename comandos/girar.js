@@ -1,4 +1,4 @@
-﻿const { SlashCommandBuilder } = require("discord.js");
+const { SlashCommandBuilder } = require("discord.js");
 const { executarGiro } = require("../utils/giro");
 
 module.exports = {
@@ -17,9 +17,10 @@ module.exports = {
         return executarGiro({
             guildId: interaction.guildId,
             channelId: interaction.channelId,
+            guild: interaction.guild,
             user: interaction.user,
             member: interaction.member,
-            responderEphemeral: (content) => interaction.reply({ content, ephemeral: true }),
+            responderEphemeral: (content, opts = {}) => interaction.reply({ content, ephemeral: true, ...opts }),
             responder: (content, opts = {}) => interaction.reply({ content, ...opts }),
             responderFollowUp: (payload) => interaction.followUp(payload)
         });
