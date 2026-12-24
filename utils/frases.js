@@ -385,6 +385,10 @@ const frasesUsuarioEspecial = [
   { texto: "tu ja reparou que tu é preto ate no minecraft ? tirou {X}" }
 ];
 
+// Dado engolido: 10% de chance quando o resultado é 30 ou menos.
+const fraseDadoEngolido = "eita, engoli o dado, sem meme volta em umas 6 horas que te passo o valor";
+const fraseDadoEngolidoDepois = "foi mlal ta dificil de ler mas deu {X}, desculpa a demora hoje foi foda";
+
 // Lista completa (mantida para compatibilidade e contagem)
 const frasesCooldown = [
   ...frasesCooldownAntigas,
@@ -409,6 +413,8 @@ module.exports = {
   frasesPunicao100,
   frasesPunicao100Repetida,
   USUARIO_ESPECIAL_ID,
-  frasesUsuarioEspecial
+  frasesUsuarioEspecial,
+  fraseDadoEngolido,
+  fraseDadoEngolidoDepois
 };
 

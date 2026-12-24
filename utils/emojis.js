@@ -208,27 +208,37 @@ function escolherNomePorContexto(texto) {
     return candidatos[candidatos.length - 1][0];
 }
 
-async function aplicarEmoji(texto, opcoes = {}) {
+// Sorteia se a mensagem recebe um emoji e qual é, de acordo com o contexto.
+// Retorna a tag pronta (<:nome:id> ou <a:nome:id>) ou null.
+async function escolherEmoji(texto, opcoes = {}) {
     const original = String(texto ?? "");
     const { guildId, guild, chance = CHANCE_PADRAO } = opcoes;
 
     if (guildId !== undefined && guildId !== null && String(guildId) !== EMOJI_GUILD_ID) {
-        return original;
+        return null;
     }
 
     if ((guildId === undefined || guildId === null) && String(guild?.id || "") !== EMOJI_GUILD_ID) {
-        return original;
+        return null;
     }
 
     if (mapa.size === 0) await garantirCarregado(guild);
-    if (mapa.size === 0) return original;
-    if (randomInt(0, 100) >= chance) return original;
+    if (mapa.size === 0) return null;
+    if (randomInt(0, 100) >= chance) return null;
 
     const nome = escolherNomePorContexto(original);
-    if (!nome) return original;
+    if (!nome) return null;
 
-    const emoji = mapa.get(nome);
-    const resultado = `${original.trimEnd()} ${emoji.tag}`;
+    return mapa.get(nome)?.tag || null;
+}
+
+// Mantido para usos que ainda querem o emoji grudado no texto.
+async function aplicarEmoji(texto, opcoes = {}) {
+    const original = String(texto ?? "");
+    const tag = await escolherEmoji(original, opcoes);
+    if (!tag) return original;
+
+    const resultado = `${original.trimEnd()} ${tag}`;
     if (resultado.length > 2000) return original;
 
     return resultado;
@@ -263,6 +273,7 @@ module.exports = {
     CHANCE_PADRAO,
     NOMES,
     iniciar,
+    escolherEmoji,
     aplicarEmoji,
     _teste: {
         normalizar,

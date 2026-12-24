@@ -9,6 +9,7 @@ const { obterCanal } = require("./utils/configuracoes");
 const { executarGiro } = require("./utils/giro");
 const persistencia = require("./utils/persistencia");
 const emojis = require("./utils/emojis");
+const dadosEngolidos = require("./utils/dados_engolidos");
 const { criarBotaoRerollSingle, criarBotaoRerollMulti, decodePayload } = require("./utils/reroll");
 
 const client = new Client({
@@ -54,6 +55,14 @@ client.once("ready", async () => {
 
     // Carrega os emojis customizados do servidor do Dadonho.
     await emojis.iniciar(client);
+
+    // Reagenda os dados engolidos que ainda vão ser entregues (e entrega os atrasados).
+    try {
+        const pendentes = await dadosEngolidos.iniciar(client);
+        if (pendentes > 0) console.log(`Dados engolidos aguardando entrega: ${pendentes}`);
+    } catch (erro) {
+        console.error("Erro ao iniciar dados engolidos:", erro);
+    }
     console.log("--------------------------------");
 });
 
@@ -223,6 +232,7 @@ client.on("messageCreate", async message => {
                 responderEphemeral: (content, opts = {}) => message.reply({ content, allowedMentions: { parse: [] }, ...opts }),
                 responder: (content, opts = {}) => message.reply({ content, ...opts }),
                 responderFollowUp: (payload) => message.channel.send(payload),
+                responderEmoji: (content) => message.channel.send({ content, allowedMentions: { parse: [] } }),
                 indicarDigitando: () => message.channel.sendTyping().catch(() => {})
             });
         } catch (erro) {

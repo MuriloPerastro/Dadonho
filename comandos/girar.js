@@ -35,7 +35,12 @@ module.exports = {
                 if (adiado) return interaction.editReply({ content, ...opts });
                 return interaction.reply({ content, ...opts });
             },
-            responderFollowUp: (payload) => interaction.followUp(payload)
+            responderFollowUp: (payload) => interaction.followUp(payload),
+            responderEmoji: (content, opts = {}) => interaction.followUp({
+                content,
+                ephemeral: Boolean(opts.ephemeral),
+                allowedMentions: { parse: [] }
+            })
         });
     }
 };

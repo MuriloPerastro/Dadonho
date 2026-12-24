@@ -18,7 +18,8 @@ const {
     frasesPunicao100,
     frasesPunicao100Repetida,
     USUARIO_ESPECIAL_ID,
-    frasesUsuarioEspecial
+    frasesUsuarioEspecial,
+    fraseDadoEngolido
 } = require("./frases");
 const { obterCanal } = require("./configuracoes");
 const { tentarGirar, tempoRestante } = require("./cooldowns");
@@ -28,10 +29,13 @@ const { rolarEventoColecionavel, fraseEventoColecionavel } = require("./eventos_
 const { desbloquearItem } = require("./colecao");
 const { caminhoImagemColecionavel } = require("./galeria");
 const emojis = require("./emojis");
+const dadosEngolidos = require("./dados_engolidos");
 
 const MAXIMO = 1000;
 const DELAY_FRASE_DEMORA = 5000;
 const CHANCE_EMOJI = 60;
+const CHANCE_DADO_ENGOLIDO = 10;
+const VALOR_MAXIMO_DADO_ENGOLIDO = 30;
 const PASTA_ASSETS = path.join(__dirname, "..", "assets");
 
 const POOL_COOLDOWN_GERAL = [
@@ -267,17 +271,26 @@ function escolherFrasePunicao(tipo, tempoFormatado, contexto = {}) {
     });
 }
 
-async function aplicarEmojiNaMensagem(texto, { guildId, guild, semMeme }) {
-    if (semMeme) return texto;
+async function escolherEmojiDaMensagem(texto, { guildId, guild, semMeme }) {
+    if (semMeme) return null;
     try {
-        return await emojis.aplicarEmoji(texto, { guildId, guild, chance: CHANCE_EMOJI });
+        return await emojis.escolherEmoji(texto, { guildId, guild, chance: CHANCE_EMOJI });
     } catch {
-        return texto;
+        return null;
     }
 }
 
 function ehUsuarioEspecial(userId) {
     return String(userId) === USUARIO_ESPECIAL_ID;
+}
+
+// Dado engolido: 10% de chance quando o resultado é 30 ou menos.
+// O valor fica escondido e é entregue 6 horas depois por utils/dados_engolidos.js.
+let sortearEngolir = () => randomInt(0, 100);
+
+function deveEngolirDado(total, sorteio) {
+    const valor = sorteio === undefined ? sortearEngolir() : Number(sorteio);
+    return Number(total) <= VALOR_MAXIMO_DADO_ENGOLIDO && valor < CHANCE_DADO_ENGOLIDO;
 }
 
 // Frases exclusivas do usuário especial: substituem todas as frases normais do giro.
@@ -311,12 +324,29 @@ async function executarGiro({
     responder,
     responderEphemeral,
     responderFollowUp,
+    responderEmoji,
     adiarResposta,
     indicarDigitando
 }) {
     const canalConfigurado = obterCanal(guildId);
     const semMeme = modoSemMemeAtivo(user.id);
     const usuarioEspecial = ehUsuarioEspecial(user.id);
+
+    // O emoji vai em uma segunda mensagem, logo depois da frase.
+    async function enviarEmojiSeparado(emoji, { efemero = false } = {}) {
+        if (!emoji) return;
+        try {
+            if (typeof responderEmoji === "function") {
+                await responderEmoji(emoji, { ephemeral: Boolean(efemero) });
+            } else if (typeof responderFollowUp === "function") {
+                const payload = { content: emoji, allowedMentions: { parse: [] } };
+                if (efemero) payload.ephemeral = true;
+                await responderFollowUp(payload);
+            }
+        } catch (erro) {
+            console.error("Erro ao enviar emoji do giro:", erro);
+        }
+    }
 
     if (canalConfigurado && channelId !== canalConfigurado) {
         return responderEphemeral("O The 1000 só funciona no canal configurado. Use o canal configurado para girar.");
@@ -362,7 +392,8 @@ async function executarGiro({
                 }
             }
 
-            const frase = await aplicarEmojiNaMensagem(escolha.frase, { guildId, guild, semMeme });
+            const frase = escolha.frase;
+            const emoji = await escolherEmojiDaMensagem(frase, { guildId, guild, semMeme });
 
             if (typeof indicarDigitando === "function") {
                 try {
@@ -379,9 +410,11 @@ async function executarGiro({
                     .filter((id) => typeof id === "string" && id.length > 0)
             )];
 
-            return responderEphemeral(frase, mencoes.length > 0
+            await responderEphemeral(frase, mencoes.length > 0
                 ? { allowedMentions: { users: mencoes } }
                 : {});
+            await enviarEmojiSeparado(emoji, { efemero: true });
+            return;
         }
     }
 
@@ -390,6 +423,41 @@ async function executarGiro({
     const total = Math.min(MAXIMO, base + bonus);
     const nomeJogador = member?.displayName || user.globalName || user.username;
     const ultimoGirador = canalConfigurado ? obterUltimoGirador(guildId) : null;
+
+    // Dado engolido: esconde o resultado e entrega o valor 6 horas depois.
+    // Não acontece no modo /semmeme.
+    if (!semMeme && deveEngolirDado(total)) {
+        if (canalConfigurado) {
+            registrarUltimoGirador(guildId, user.id, nomeJogador);
+        }
+
+        try {
+            dadosEngolidos.agendar({
+                guildId,
+                channelId,
+                userId: user.id,
+                nome: nomeJogador,
+                valor: total
+            });
+        } catch (erro) {
+            console.error("Erro ao agendar entrega do dado engolido:", erro);
+        }
+
+        if (typeof indicarDigitando === "function") {
+            try {
+                await indicarDigitando();
+            } catch {
+                // indicador de digitação é opcional
+            }
+        }
+
+        await esperar(randomInt(400, 1600));
+
+        const emoji = await escolherEmojiDaMensagem(fraseDadoEngolido, { guildId, guild, semMeme });
+        await responder(fraseDadoEngolido, { allowedMentions: { parse: [] } });
+        await enviarEmojiSeparado(emoji, { efemero: false });
+        return;
+    }
 
     // Evento de colecionavel (substitui a frase normal desta rodada).
     // O usuário especial só usa as frases exclusivas dele, então não entra em eventos.
@@ -429,8 +497,9 @@ async function executarGiro({
         registrarUltimoGirador(guildId, user.id, nomeJogador);
     }
 
-    // Emoji contextual do servidor em ~60% das mensagens do The 100.
-    texto = await aplicarEmojiNaMensagem(texto, { guildId, guild, semMeme });
+    // Emoji contextual do servidor em ~60% das mensagens do The 100,
+    // enviado em uma mensagem separada depois da frase.
+    const emoji = await escolherEmojiDaMensagem(frase, { guildId, guild, semMeme });
 
     const payload = {
         allowedMentions: escolhaEspecial?.mencionaJogador
@@ -442,6 +511,7 @@ async function executarGiro({
     }
 
     await responder(texto, payload);
+    await enviarEmojiSeparado(emoji, { efemero: false });
 
     // Desbloqueio de colecionavel (mensagem separada + imagem)
     if (eventoColecionavel && canalConfigurado) {
@@ -479,6 +549,12 @@ module.exports = {
         POOL_COOLDOWN_SEM_PREV,
         DELAY_FRASE_DEMORA,
         CHANCE_EMOJI,
+        CHANCE_DADO_ENGOLIDO,
+        VALOR_MAXIMO_DADO_ENGOLIDO,
+        deveEngolirDado,
+        definirSorteioEngolir: (fn) => {
+            sortearEngolir = typeof fn === "function" ? fn : () => randomInt(0, 100);
+        },
         ultimaFrasePorUsuario
     }
 };
