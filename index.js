@@ -8,6 +8,7 @@ require("dotenv").config();
 const { obterCanal } = require("./utils/configuracoes");
 const { executarGiro } = require("./utils/giro");
 const persistencia = require("./utils/persistencia");
+const emojis = require("./utils/emojis");
 const { criarBotaoRerollSingle, criarBotaoRerollMulti, decodePayload } = require("./utils/reroll");
 
 const client = new Client({
@@ -50,6 +51,9 @@ client.once("ready", async () => {
     // Restaura canal/bônus/cargos de um backup no Discord antes de atender mensagens.
     await persistencia.iniciar(client);
     console.log("Configurações carregadas/verificadas.");
+
+    // Carrega os emojis customizados do servidor do Dadonho.
+    await emojis.iniciar(client);
     console.log("--------------------------------");
 });
 
@@ -218,7 +222,8 @@ client.on("messageCreate", async message => {
                 member: message.member,
                 responderEphemeral: (content, opts = {}) => message.reply({ content, allowedMentions: { parse: [] }, ...opts }),
                 responder: (content, opts = {}) => message.reply({ content, ...opts }),
-                responderFollowUp: (payload) => message.channel.send(payload)
+                responderFollowUp: (payload) => message.channel.send(payload),
+                indicarDigitando: () => message.channel.sendTyping().catch(() => {})
             });
         } catch (erro) {
             console.error("Erro ao executar giro por mensagem:", erro);

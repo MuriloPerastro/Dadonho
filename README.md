@@ -50,7 +50,11 @@ Limites: até 100 dados por mensagem, dados com no mínimo 2 lados (ou `dF`) e e
 - Quando o resultado final é **1000**, registra o feito.
 - Eventos raros no giro podem desbloquear **figures colecionáveis**.
 - Modo sem meme por usuário (`/semmeme`) para ocultar as frases.
-- Quem tenta girar antes da hora recebe uma das **58 frases de cooldown**, com gritaria, xingamento, nome do jogador e menções ao dono/autoridade do servidor.
+- Quem tenta girar antes da hora recebe uma das **158 frases de cooldown**, com gritaria, xingamento, nome do jogador, menções ao dono/autoridade do servidor, referências a quem girou antes (e ao tempo restante dele) e frases que falam de demora.
+- Algumas frases de demora fazem o Dadonho esperar cerca de **5 segundos** antes de responder, como se estivesse acordando.
+- **60% das mensagens do The 1000** (resultado e cooldown) usam um emoji customizado do servidor de acordo com o contexto, sem mudar o texto da frase. O modo `/semmeme` não usa emojis.
+- Insistir no cooldown após a **4ª tentativa bloqueada** aplica **50 horas** de espera; tentar de novo durante essas 50h aumenta para **100 horas**. O castigo zera ao girar com sucesso, ao vencer o cooldown ou com `/resetgiro` / `/girofeito`.
+- O usuário `1035986117251575808` ("indiano neto") tem **13 frases exclusivas** e só recebe essas frases quando gira (sem frases normais e sem eventos de colecionável). Duas delas enviam a imagem `assets/the-huck.jpg` marcando o jogador. No cooldown/punição e no modo `/semmeme` continuam valendo as regras normais.
 
 ### Galeria de figures
 

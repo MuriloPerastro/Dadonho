@@ -1,4 +1,5 @@
 const { randomInt } = require("node:crypto");
+const path = require("node:path");
 
 const { registrarRecorde } = require("./ranking");
 const { modoSemMemeAtivo } = require("./preferencias");
@@ -9,17 +10,53 @@ const {
     frasesBoth,
     frasesEventoZoarAnterior,
     frasesEventoGeral,
-    frasesCooldown
+    frasesCooldownAntigas,
+    frasesCooldownNovasGerais,
+    frasesCooldownNovasPrevio,
+    frasesCooldownNovasDemora,
+    frasePunicao50,
+    frasesPunicao100,
+    frasesPunicao100Repetida,
+    USUARIO_ESPECIAL_ID,
+    frasesUsuarioEspecial
 } = require("./frases");
 const { obterCanal } = require("./configuracoes");
-const { tentarGirar } = require("./cooldowns");
+const { tentarGirar, tempoRestante } = require("./cooldowns");
 const { calcularBonus } = require("./bonus");
 const { obterUltimoGirador, registrarUltimoGirador } = require("./estado_giro");
 const { rolarEventoColecionavel, fraseEventoColecionavel } = require("./eventos_colecao");
 const { desbloquearItem } = require("./colecao");
 const { caminhoImagemColecionavel } = require("./galeria");
+const emojis = require("./emojis");
 
 const MAXIMO = 1000;
+const DELAY_FRASE_DEMORA = 5000;
+const CHANCE_EMOJI = 60;
+const PASTA_ASSETS = path.join(__dirname, "..", "assets");
+
+const POOL_COOLDOWN_GERAL = [
+    ...frasesCooldownAntigas,
+    ...frasesCooldownNovasGerais
+].map((texto) => ({ texto, delayMs: 0, tipo: "geral" }));
+
+const POOL_COOLDOWN_DEMORA = frasesCooldownNovasDemora.map((texto) => ({
+    texto,
+    delayMs: DELAY_FRASE_DEMORA,
+    tipo: "demora"
+}));
+
+const POOL_COOLDOWN_PREVIO = frasesCooldownNovasPrevio.map((texto) => ({
+    texto,
+    delayMs: 0,
+    tipo: "previo"
+}));
+
+const POOL_COOLDOWN_SEM_PREV = [
+    ...POOL_COOLDOWN_GERAL,
+    ...POOL_COOLDOWN_DEMORA
+];
+
+const ultimaFrasePorUsuario = new Map();
 
 function formatarTempo(milissegundos) {
     const ms = Number(milissegundos);
@@ -35,11 +72,42 @@ function escolher(lista) {
     return lista[randomInt(0, lista.length)];
 }
 
-function aplicarPlaceholders(texto, { x, player, prev, tempo, dono, autoridade }) {
+function escolherEvitandoRepeticao(lista, chave) {
+    if (!Array.isArray(lista) || lista.length === 0) return null;
+    if (lista.length === 1) return lista[0];
+
+    const ultima = chave ? ultimaFrasePorUsuario.get(chave) : null;
+    let escolhida = escolher(lista);
+
+    for (let tentativa = 0; tentativa < 3 && escolhida?.texto === ultima; tentativa++) {
+        escolhida = escolher(lista);
+    }
+
+    if (chave && escolhida?.texto === ultima) {
+        const outras = lista.filter((item) => item.texto !== ultima);
+        if (outras.length > 0) escolhida = escolher(outras);
+    }
+
+    if (chave && escolhida) ultimaFrasePorUsuario.set(chave, escolhida.texto);
+    return escolhida;
+}
+
+function aplicarPlaceholders(texto, {
+    x,
+    player,
+    prev,
+    prevMencao,
+    tempo,
+    tempoPrev,
+    dono,
+    autoridade
+}) {
     return String(texto)
         .replaceAll("{X}", "`" + x + "`")
         .replaceAll("{PLAYER}", player || "alguém")
+        .replaceAll("{PREV_MENCAO}", prevMencao || prev || "alguém")
         .replaceAll("{PREV}", prev || "ninguém")
+        .replaceAll("{TEMPO_PREV}", tempoPrev || "")
         .replaceAll("{TEMPO}", tempo || "")
         .replaceAll("{DONO}", dono || "o dono do servidor")
         .replaceAll("{AUTORIDADE}", autoridade || dono || "quem manda aqui");
@@ -105,6 +173,26 @@ async function obterContextoCooldown(guild, member, user) {
     };
 }
 
+function obterContextoPrevio(guildId, userIdAtual) {
+    try {
+        const ultimo = obterUltimoGirador(guildId);
+        if (!ultimo?.userId || ultimo.userId === userIdAtual) return null;
+
+        const restante = tempoRestante(ultimo.userId);
+        if (!(restante > 0)) return null;
+
+        const nome = ultimo.nome || "o último girador";
+        return {
+            id: ultimo.userId,
+            nome,
+            mencao: `<@${ultimo.userId}>`,
+            tempo: formatarTempo(restante)
+        };
+    } catch {
+        return null;
+    }
+}
+
 function escolherFrase({ resultado, nomeJogador, ultimoGirador, userId }) {
     const fraseNumero = frasesNumericas[String(resultado)];
     // Numero tem chance pequena de aparecer como tempero (20%) se existir, mas o tom continua aleatorio.
@@ -142,19 +230,93 @@ function escolherFrase({ resultado, nomeJogador, ultimoGirador, userId }) {
 }
 
 function escolherFraseCooldown(tempoFormatado, contexto = {}) {
-    const base = escolher(frasesCooldown);
+    const pool = contexto.prevValido
+        ? [...POOL_COOLDOWN_GERAL, ...POOL_COOLDOWN_PREVIO, ...POOL_COOLDOWN_DEMORA]
+        : POOL_COOLDOWN_SEM_PREV;
+
+    const escolhida = escolherEvitandoRepeticao(pool, contexto.userId) || { texto: "", delayMs: 0 };
+    const frase = aplicarPlaceholders(escolhida.texto, {
+        x: 0,
+        player: contexto.nomeJogador || "jogador",
+        prev: contexto.prevNome || "ninguém",
+        prevMencao: contexto.prevMencao || contexto.prevNome || "alguém",
+        tempo: tempoFormatado,
+        tempoPrev: contexto.tempoPrev || "",
+        dono: contexto.dono,
+        autoridade: contexto.autoridade
+    });
+
+    return { frase, delayMs: escolhida.delayMs || 0 };
+}
+
+function escolherFrasePunicao(tipo, tempoFormatado, contexto = {}) {
+    if (tipo === "50h") return frasePunicao50;
+
+    const lista = tipo === "100h_repetida" ? frasesPunicao100Repetida : frasesPunicao100;
+    const base = escolher(lista);
+
     return aplicarPlaceholders(base, {
         x: 0,
         player: contexto.nomeJogador || "jogador",
         prev: "",
+        prevMencao: "",
         tempo: tempoFormatado,
+        tempoPrev: "",
         dono: contexto.dono,
         autoridade: contexto.autoridade
     });
 }
 
-async function executarGiro({ guildId, channelId, guild, user, member, responder, responderEphemeral, responderFollowUp }) {
+async function aplicarEmojiNaMensagem(texto, { guildId, guild, semMeme }) {
+    if (semMeme) return texto;
+    try {
+        return await emojis.aplicarEmoji(texto, { guildId, guild, chance: CHANCE_EMOJI });
+    } catch {
+        return texto;
+    }
+}
+
+function ehUsuarioEspecial(userId) {
+    return String(userId) === USUARIO_ESPECIAL_ID;
+}
+
+// Frases exclusivas do usuário especial: substituem todas as frases normais do giro.
+function escolherFraseEspecial({ userId, resultado }) {
+    const item = escolherEvitandoRepeticao(frasesUsuarioEspecial, `especial:${userId}`)
+        || frasesUsuarioEspecial[0];
+    const mencao = `<@${userId}>`;
+    const usaMencaoNoTexto = String(item.texto).includes("{JOGADOR}");
+
+    let texto = String(item.texto)
+        .replaceAll("{X}", "`" + resultado + "`")
+        .replaceAll("{JOGADOR}", mencao);
+
+    if (item.mencionarJogador && !texto.includes(mencao)) {
+        texto += ` ${mencao}`;
+    }
+
+    return {
+        texto,
+        files: item.imagem ? [path.join(PASTA_ASSETS, item.imagem)] : [],
+        mencionaJogador: Boolean(item.mencionarJogador || usaMencaoNoTexto)
+    };
+}
+
+async function executarGiro({
+    guildId,
+    channelId,
+    guild,
+    user,
+    member,
+    responder,
+    responderEphemeral,
+    responderFollowUp,
+    adiarResposta,
+    indicarDigitando
+}) {
     const canalConfigurado = obterCanal(guildId);
+    const semMeme = modoSemMemeAtivo(user.id);
+    const usuarioEspecial = ehUsuarioEspecial(user.id);
 
     if (canalConfigurado && channelId !== canalConfigurado) {
         return responderEphemeral("O The 1000 só funciona no canal configurado. Use o canal configurado para girar.");
@@ -167,14 +329,53 @@ async function executarGiro({ guildId, channelId, guild, user, member, responder
                 ? Number(status.tempoRestanteMs)
                 : Number(status.restante);
             const tempo = formatarTempo(restanteMs);
-            const contexto = await obterContextoCooldown(guild, member, user);
-            const frase = escolherFraseCooldown(tempo, contexto);
+            const contextoBase = await obterContextoCooldown(guild, member, user);
+            const previo = obterContextoPrevio(guildId, user.id);
+            const contexto = {
+                ...contextoBase,
+                userId: user.id,
+                prevValido: Boolean(previo),
+                prevId: previo?.id || null,
+                prevNome: previo?.nome || "",
+                prevMencao: previo?.mencao || "",
+                tempoPrev: previo?.tempo || ""
+            };
 
-            // O velho às vezes demora pra responder, como se estivesse acordando.
-            await esperar(randomInt(400, 1600));
+            let escolha;
+            if (status.punicao === "50h" || status.punicao === "100h" || status.punicao === "100h_repetida") {
+                escolha = {
+                    frase: escolherFrasePunicao(status.punicao, tempo, contexto),
+                    delayMs: 0
+                };
+            } else {
+                escolha = escolherFraseCooldown(tempo, contexto);
+            }
+
+            const delayMs = escolha.delayMs > 0 ? escolha.delayMs : randomInt(400, 1600);
+
+            // No /girar, interações expiram em 3s: adia antes de esperar 5s.
+            if (escolha.delayMs >= 3000 && typeof adiarResposta === "function") {
+                try {
+                    await adiarResposta();
+                } catch (erro) {
+                    console.error("Erro ao adiar resposta do giro:", erro);
+                }
+            }
+
+            const frase = await aplicarEmojiNaMensagem(escolha.frase, { guildId, guild, semMeme });
+
+            if (typeof indicarDigitando === "function") {
+                try {
+                    await indicarDigitando();
+                } catch {
+                    // indicador de digitação é opcional
+                }
+            }
+
+            if (delayMs > 0) await esperar(delayMs);
 
             const mencoes = [...new Set(
-                [contexto.donoId, contexto.autoridadeId]
+                [contexto.donoId, contexto.autoridadeId, contexto.prevId]
                     .filter((id) => typeof id === "string" && id.length > 0)
             )];
 
@@ -190,17 +391,20 @@ async function executarGiro({ guildId, channelId, guild, user, member, responder
     const nomeJogador = member?.displayName || user.globalName || user.username;
     const ultimoGirador = canalConfigurado ? obterUltimoGirador(guildId) : null;
 
-    const semMeme = modoSemMemeAtivo(guildId);
-
-    // Evento de colecionavel (substitui a frase normal desta rodada)
+    // Evento de colecionavel (substitui a frase normal desta rodada).
+    // O usuário especial só usa as frases exclusivas dele, então não entra em eventos.
     let eventoColecionavel = null;
-    if (canalConfigurado && !semMeme) {
+    if (canalConfigurado && !semMeme && !usuarioEspecial) {
         eventoColecionavel = rolarEventoColecionavel(total);
     }
 
+    let escolhaEspecial = null;
     let frase;
     if (semMeme) {
         frase = `**${nomeJogador}** girou e tirou **${total}**.`;
+    } else if (usuarioEspecial) {
+        escolhaEspecial = escolherFraseEspecial({ userId: user.id, resultado: total });
+        frase = escolhaEspecial.texto;
     } else if (eventoColecionavel) {
         frase = fraseEventoColecionavel(eventoColecionavel, { nomeJogador, resultado: total });
     } else {
@@ -208,12 +412,14 @@ async function executarGiro({ guildId, channelId, guild, user, member, responder
     }
 
     let texto = frase;
-    if (bonus > 0) {
+    if (bonus > 0 && !usuarioEspecial) {
         texto += `\n-# (base ${base} + bônus ${bonus} = ${total})`;
     }
 
     if (total === MAXIMO) {
-        texto = `@everyone ELE CONSEGUIU ELE *CONSEGUIUUUUUU ARROTO E MORRE*\n\n${texto}`;
+        if (!usuarioEspecial) {
+            texto = `@everyone ELE CONSEGUIU ELE *CONSEGUIUUUUUU ARROTO E MORRE*\n\n${texto}`;
+        }
         if (canalConfigurado) {
             await registrarRecorde(guildId, user.id, nomeJogador);
         }
@@ -223,9 +429,19 @@ async function executarGiro({ guildId, channelId, guild, user, member, responder
         registrarUltimoGirador(guildId, user.id, nomeJogador);
     }
 
-    await responder(texto, {
-        allowedMentions: total === MAXIMO ? { parse: ["everyone"] } : { parse: [] }
-    });
+    // Emoji contextual do servidor em ~60% das mensagens do The 100.
+    texto = await aplicarEmojiNaMensagem(texto, { guildId, guild, semMeme });
+
+    const payload = {
+        allowedMentions: escolhaEspecial?.mencionaJogador
+            ? { users: [user.id] }
+            : (total === MAXIMO ? { parse: ["everyone"] } : { parse: [] })
+    };
+    if (escolhaEspecial?.files?.length > 0) {
+        payload.files = escolhaEspecial.files;
+    }
+
+    await responder(texto, payload);
 
     // Desbloqueio de colecionavel (mensagem separada + imagem)
     if (eventoColecionavel && canalConfigurado) {
@@ -247,5 +463,22 @@ async function executarGiro({ guildId, channelId, guild, user, member, responder
     }
 }
 
-module.exports = { executarGiro, MAXIMO };
-
+module.exports = {
+    executarGiro,
+    MAXIMO,
+    _teste: {
+        escolherFraseCooldown,
+        escolherFrasePunicao,
+        escolherFraseEspecial,
+        ehUsuarioEspecial,
+        aplicarPlaceholders,
+        obterContextoPrevio,
+        POOL_COOLDOWN_GERAL,
+        POOL_COOLDOWN_PREVIO,
+        POOL_COOLDOWN_DEMORA,
+        POOL_COOLDOWN_SEM_PREV,
+        DELAY_FRASE_DEMORA,
+        CHANCE_EMOJI,
+        ultimaFrasePorUsuario
+    }
+};

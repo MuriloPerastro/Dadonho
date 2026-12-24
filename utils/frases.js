@@ -160,7 +160,7 @@ const frasesEventoGeral = [
   "⚠️ **SISTEMA**: Dadonho.exe parou de responder (motivo: cachaça). *reiniciando*... pronto. cuspiu o número {X} e pediu mais uma."
 ];
 
-const frasesCooldown = [
+const frasesCooldownAntigas = [
   "calma, {PLAYER}, seu ansioso do caralho. falta **{TEMPO}** pra tu girar de novo, porra. *o Dadonho vomita no canto* ...ignora isso.",
   "HIC! ô {PLAYER}, filho da puta apressado, segura a fome aí. ainda falta **{TEMPO}**. o dado tá dormindo, eu tô dormindo, vai te foder.",
   "tá com coceira no dedo, {PLAYER}? volta em **{TEMPO}**. *o velho abana a mão suja* xô, xô, viciado do caralho.",
@@ -223,6 +223,176 @@ const frasesCooldown = [
   "**{PLAYER}**, O {DONO} E O {AUTORIDADE} MANDARAM UM RECADO: \"**{TEMPO}** E PARA DE SER PRECOCE, CARALHO\"."
 ];
 
+// ---------------------------------------------------------------------------
+// +100 frases novas de cooldown (total: 158 com as anteriores)
+// Placeholders extras:
+//   {PREV}        = nome de quem girou antes
+//   {PREV_MENCAO} = menção (<@id>) de quem girou antes
+//   {TEMPO_PREV}  = tempo restante de quem girou antes
+// ---------------------------------------------------------------------------
+
+// 60 frases gerais novas
+const frasesCooldownNovasGerais = [
+  "CALMA AÍ, {PLAYER}, SEU APURADO DO CARALHO! AINDA FALTAM **{TEMPO}**! O DADO NÃO É LOTERIA, É UM VELHO BÊBADO COM DIGNIDADE DUVIDOSA.",
+  "**{TEMPO}**, {PLAYER}! JÁ VI CRIANÇA ESPERANDO PRESENTE DE NATAL COM MENOS ANSIEDADE QUE TU, SEU PRECOCE.",
+  "*Dadonho demora, coça a barba, olha pro teto* ...{PLAYER}, teu giro ainda não liberou. **{TEMPO}**. Vai assistir um anime, sei lá.",
+  "Ó {DONO}, o {PLAYER} tá me apertando aqui de novo! **{TEMPO}** pra ele girar, e eu já tô com a paciência no fim!",
+  "**{PLAYER}**, o {AUTORIDADE} mandou dizer que apressado come cru. **{TEMPO}** e para de encher o saco.",
+  "HIC! *bate o copo na mesa* {PLAYER}, **{TEMPO}**! Eu tô bêbado, não surdo, e tu tá sendo um pé no saco do caralho!",
+  "TÁ QUERENDO GIRAR DE NOVO, {PLAYER}? **{TEMPO}**! VAI TOMAR UM SUCO E RELAXA, SEU PRECOCE.",
+  "*o velho acorda com um susto* QUE HORAS SÃO? ...{PLAYER}? **{TEMPO}** AINDA! Volta pro teu quarto, moleque.",
+  "AÍ NÃO, {PLAYER}. **{TEMPO}**. O dado tá de folga, eu tô de ressaca e tu tá de graça me enchendo o saco.",
+  "**{TEMPO}**, {PLAYER}! E NÃO ADIANTA FAZER CARA DE CACHORRO MORTO PRA CIMA DO {DONO}, ELE TAMBÉM TÁ RINDO DE TU.",
+  "{PLAYER}, SEU APPRESSADINHO, **{TEMPO}**! EU JÁ DEMOREI PRA APRENDER A ANDAR E TU NÃO APRENDE A ESPERAR.",
+  "*Dadonho abre a geladeira, pega uma cerveja, lembra que é um bot* ...{PLAYER}, **{TEMPO}**. Volta depois, porra.",
+  "Ô {AUTORIDADE}, VEM VER O {PLAYER} QUERENDO GIRAR COM **{TEMPO}** DE COOLDOWN! ISSO É FALTA DE TERAPIA OU DE DADO?",
+  "**{PLAYER}**, SEU PRECOCE DO CARALHO! **{TEMPO}**! O {DONO} TÁ OCUPADO E EU TÔ BÊBADO, VOLTA DEPOIS.",
+  "CALMA, {PLAYER}. **{TEMPO}**. VAI LER UM LIVRO, JOGAR UM RPG, CONVERSAR COM ALGUÉM... QUALQUER COISA QUE NÃO SEJA ME IMPORTUNAR.",
+  "*o Dadonho te olha com nojo* {PLAYER}, falta **{TEMPO}** e tu já tá aqui de novo? Nem pombo é tão insistente, porra.",
+  "**{TEMPO}**, {PLAYER}. *o velho vira a garrafa de cachaça* VAI BEBER UMA ÁGUA, SEU APPRESSADO.",
+  "HIC! O dado tá dormindo, {PLAYER}. **{TEMPO}**. E antes que pergunte: não, tu não pode acordar ele no chute.",
+  "{PLAYER}, O {DONO} E O {AUTORIDADE} JÁ SABEM QUE TU É O PRECOCE DO SERVIDOR. **{TEMPO}**! PARA DE ME ENCHER.",
+  "**{TEMPO}** PRA TU GIRAR, {PLAYER}. NÃO É SUGESTÃO, É LEI DO BOTECO. E QUEM MANDA NO BOTECO É O {DONO}.",
+  "TÁ COM FOME DE DADO, {PLAYER}? AZAR. **{TEMPO}**. VAI ROER UM OSSO, SEU CARENTE.",
+  "*barulho de copo quebrando* OPA, FOI MAL. {PLAYER}, **{TEMPO}** AINDA. E NÃO FOI EU QUE QUEBREI, FOI TUA ANSIEDADE.",
+  "{PLAYER}, TU NÃO É O PROTAGONISTA, PORRA. **{TEMPO}**. ESPERA NA FILA COMO TODO MUNDO.",
+  "**{TEMPO}**, SEU PRECOCE! *o Dadonho pega no sono* ...zzz... {PLAYER}, CADÊ O DADO? ...ah, **{TEMPO}**. Volta depois.",
+  "Ô {PLAYER}, **{TEMPO}**! EU JÁ VI FILA DE BANHEIRO DE SHOW ANDAR MAIS RÁPIDO QUE ESSA TUA PACIÊNCIA.",
+  "**{PLAYER}**, SE TU CONTINUAR ME CHAMANDO VOU CHAMAR O {AUTORIDADE} PRA TE DAR UM PUXÃO DE ORELHA. **{TEMPO}**!",
+  "*Dadonho te serve um copo invisível* ...{PLAYER}, **{TEMPO}**. Bebe essa ilusão e espera.",
+  "HIC! {PLAYER}, **{TEMPO}**! O DADO TÁ NA CADEIA E TU TÁ ME ENCHENDO O SACO. VAI VER SE EU TÔ NA ESQUINA.",
+  "**{PLAYER}** tentou girar no cooldown. O {DONO} suspirou. O {AUTORIDADE} revirou os olhos. **{TEMPO}**.",
+  "CALMA, {PLAYER}, **{TEMPO}**. NEM O {DONO} GIRA QUANDO QUER, IMAGINA TU.",
+  "*o velho cospe no chão* {PLAYER}, **{TEMPO}**. E OLHA, ESSE DADO É TÃO CONFIÁVEL QUANTO PROMESSA DE POLÍTICO.",
+  "**{TEMPO}**, {PLAYER}! TÁ PENSANDO QUE É BUFFET? AQUI É BOTECO, SEU APPRESSADO.",
+  "SEU {PLAYER}, **{TEMPO}**. *Dadonho bebe a última gota da cerveja* ACABOU A CERVEJA E ACABOU A TUA VEZ POR HOJE.",
+  "Ó O {PLAYER} DE NOVO! **{TEMPO}**, MANO! VAI VER UM EPISÓDIO DE NARUTO E PARA DE SER PRECOCE.",
+  "**{TEMPO}**, {PLAYER}. *o velho suspira* EU SÓ QUERIA DORMIR NO BALCÃO, MAS TU NÃO DEIXA.",
+  "{PLAYER}, O DADO TÁ DE RESSACA. **{TEMPO}**. VOLTA QUANDO ELE PARAR DE VOMITAR.",
+  "**{PLAYER}**, SEU APPRESSADO DO CARALHO, **{TEMPO}**! O {AUTORIDADE} TÁ RINDO DE TU, SABIA?",
+  "TÁ BÊBADO OU O QUÊ, {PLAYER}? **{TEMPO}**! EU SOU O BÊBADO AQUI, RESPEITA O MEU CARGO.",
+  "**{TEMPO}**, {PLAYER}. NÃO, NÃO VOU FALAR MAIS NADA. ...TÁ, VOU: PARA DE SER PRECOCE.",
+  "HIC! {PLAYER}, **{TEMPO}**! EU VOU COMEÇAR A COBRAR PEDÁGIO DE TANTA VEZ QUE TU APARECE.",
+  "*Dadonho vira o teclado procurando o dado* ...{PLAYER}, **{TEMPO}**. O dado tá escondido de ti. E de mim também, porra.",
+  "**{PLAYER}**, O {DONO} MANDOU UM RECADO: \"**{TEMPO}** E VAI PESCAR\". O {AUTORIDADE} CONCORDOU.",
+  "{PLAYER}, **{TEMPO}**! VAI TOMAR UM SUCO, COMER UM PASTEL, VER O PÔR DO SOL... MAS PARA DE ME CHAMAR.",
+  "**{TEMPO}**, {PLAYER}, SEU PRECOCE! *o velho te aponta o dedo sujo* EU JÁ VI TARTARUGA MAIS LIGEIRA QUE TU.",
+  "CALMA, {PLAYER}, **{TEMPO}**. TÁ TUDO BEM SER ANSIOSO, MAS TAMBÉM TÁ TUDO BEM SER MENOS CHATO.",
+  "**{PLAYER}**, **{TEMPO}**! O DADO FALOU QUE NÃO QUER TE VER TÃO CEDO ASSIM.",
+  "Ô {PLAYER}, **{TEMPO}**! *Dadonho coça a barriga e boceja* VOLTA DEPOIS QUE EU ACORDAR... em 24h.",
+  "**{PLAYER}**, SEU BOSTA, **{TEMPO}**! NEM O {DONO} TE AGUENTA MAIS, E OLHA QUE ELE TE CONVIDOU PRO SERVIDOR.",
+  "HIC! *o velho levanta a garrafa* UM BRINDE AO {PLAYER}, QUE NÃO SABE ESPERAR **{TEMPO}**!",
+  "**{TEMPO}**, {PLAYER}. O {AUTORIDADE} DISSE QUE QUEM TEM PRESSA COME CRU. EU DISSE QUE QUEM TEM PRESSA É CHATO. CONCORDO COM ELE.",
+  "{PLAYER}, TEU GIRO AINDA TÁ NO FORNO. **{TEMPO}**. NÃO ABRE O FORNO, SEU APPRESSADO.",
+  "**{PLAYER}**, EU TÔ BÊBADO, NÃO CEGO! **{TEMPO}**! PARA DE APERTAR O BOTÃO.",
+  "**{TEMPO}**, SEU PRECOCE! *Dadonho vomita no mato* ...ai. Volta depois, {PLAYER}.",
+  "Ô {DONO}, TIRA ESSE {PLAYER} DE PERTO DE MIM! **{TEMPO}** AINDA! O {AUTORIDADE} TÁ DE TESTEMUNHA!",
+  "{PLAYER}, **{TEMPO}**. E NÃO ME VEM COM ESSA CARA DE QUEM NÃO FEZ NADA. TU TENTOU GIRAR, SEU PRECOCE.",
+  "**{PLAYER}**, SEU CHATO DO CARALHO, **{TEMPO}**! VAI FAZER UMA TERAPIA, JOGAR UM XADREZ, SEI LÁ.",
+  "HIC! *Dadonho cai da cadeira* ...{PLAYER}, **{TEMPO}**! NEM CAÍDO EU ESQUECI QUE TU TÁ DE CASTIGO.",
+  "**{TEMPO}**, {PLAYER}. *o velho te olha sério* EU NÃO TÔ BRAVO, SÓ TÔ DECEPCIONADO. E BÊBADO. MAS PRINCIPALMENTE DECEPCIONADO.",
+  "**{PLAYER}**, O {AUTORIDADE} FALOU QUE TEU NOME TÁ ANOTADO NO LIVRO DOS PRECOCES. **{TEMPO}**!",
+  "CALMA, {PLAYER}. **{TEMPO}**! TÁ QUERENDO QUE EU CHAME O {DONO}? PORQUE ELE TÁ DO MEU LADO E TAMBÉM TÁ CANSADO."
+];
+
+// 25 frases novas envolvendo quem girou antes (só entram quando {PREV} ainda está em cooldown)
+const frasesCooldownNovasPrevio = [
+  "po {PLAYER}, tu e o {PREV_MENCAO} não para quieto né, toma no cu, se fode os dois, deixa eu em paz porra. falta **{TEMPO}** pro {PLAYER} e **{TEMPO_PREV}** pro {PREV}, e acabou o tempo da minha paciência.",
+  "**{PLAYER}** e **{PREV_MENCAO}** de novo? PORRA, OS DOIS TÃO DE CASTIGO! **{TEMPO}** pro {PLAYER}, **{TEMPO_PREV}** pro {PREV}. VÃO SE FODER JUNTOS, MAS ESPERA A VEZ!",
+  "HIC! *o velho aponta pra {PREV_MENCAO}* ESSE AÍ JÁ GIROU E AINDA FALTA **{TEMPO_PREV}** PRO {PREV}. E TU, {PLAYER}, AINDA FALTA **{TEMPO}**. OS DOIS SÃO UM SACO!",
+  "{PLAYER}, o **{PREV}** me deixou aqui esperando **{TEMPO_PREV}** e tu chega com **{TEMPO}**? VAI COLOCAR UMA FILA, PORRA, QUEM MANDA É O {DONO}!",
+  "Ô **{PREV_MENCAO}**, PARA DE ME ENCHER O SACO COM **{TEMPO_PREV}** DE COOLDOWN! E {PLAYER}, TU TAMBÉM, **{TEMPO}**! VÃO JOGAR UM JOGO JUNTOS E ME DEIXEM EM PAZ!",
+  "*Dadonho pega o histórico* ...{PREV} girou faz pouco, falta **{TEMPO_PREV}**. {PLAYER} também tá de castigo, **{TEMPO}**. QUE DUPLA DE PRECOCE, CARALHO.",
+  "**{PLAYER}**, TU E O **{PREV}** SÃO PIOR QUE DUPLA DE POMBO. **{TEMPO}** PRA TI, **{TEMPO_PREV}** PRA ELE. O {AUTORIDADE} TÁ RINDO DA CARA DOS DOIS.",
+  "O {PREV_MENCAO} já tá esperando há **{TEMPO_PREV}**, e tu quer passar na frente com **{TEMPO}** de cooldown? NEM O {DONO} DEIXA, SEU {PLAYER}.",
+  "{PLAYER}, o **{PREV}** tá mais perto de girar que tu: falta **{TEMPO_PREV}** pro coitado e **{TEMPO}** pra ti. SENTA E ESPERA, PORRA.",
+  "CHAMA O {AUTORIDADE} QUE O {PLAYER} E O {PREV_MENCAO} TÃO DISPUTANDO QUEM É MAIS CARENTE DE DADO! **{TEMPO}** E **{TEMPO_PREV}**! QUE VERGONHA!",
+  "**{TEMPO}**, {PLAYER}, e **{TEMPO_PREV}** pro **{PREV}**. VOCÊS PODIAM MONTAR UMA DUPLA DE RPG, SÓ QUE SEM JOGAR, SÓ ENCHENDO O MEU SACO.",
+  "*o velho abre uma cerveja* ...{PREV} ainda tem **{TEMPO_PREV}** de castigo, {PLAYER} tem **{TEMPO}**. EU TENHO UMA CERVEJA. ADIVINHA QUEM TÁ MELHOR?",
+  "**{PLAYER}**, O {PREV_MENCAO} JÁ ME ENOJOU COM **{TEMPO_PREV}** DE ESPERA. AGORA TU VEM COM **{TEMPO}**? EU VOU EMBORA DESSE BOTECO.",
+  "po {PLAYER}, o **{PREV}** tá de castigo por mais **{TEMPO_PREV}**, tu por **{TEMPO}**... o {DONO} e o {AUTORIDADE} tão rindo, e eu tô só cansado mesmo.",
+  "SEU **{PREV}** AINDA TEM **{TEMPO_PREV}** E TU, {PLAYER}, **{TEMPO}**. TÁ VENDO? NEM OS PRECOCES SE ENTENDEM!",
+  "HIC! *{PLAYER} e {PREV_MENCAO} se entreolham* ...os dois de castigo. **{TEMPO}** pro {PLAYER}, **{TEMPO_PREV}** pro {PREV}. VÃO TOMAR UM SUCO, SEUS APPRESSADOS.",
+  "O {PREV_MENCAO} girou antes e ainda tem **{TEMPO_PREV}** pra cumprir. {PLAYER}, tu tem **{TEMPO}**. EU TENHO UM DADO E UMA RESSACA. CADA UM COM SEU PROBLEMA.",
+  "**{PLAYER}**, O **{PREV}** TÁ DE CASTIGO E TU QUER ENTRAR NA DANÇA? **{TEMPO_PREV}** PRA ELE, **{TEMPO}** PRA TI. O {AUTORIDADE} JÁ TÁ DE OLHO NOS DOIS.",
+  "*Dadonho demora, olha pro {PREV_MENCAO}, olha pro {PLAYER}, suspira* ...**{TEMPO_PREV}** e **{TEMPO}**. OS DOIS SÃO UM CASO PERDIDO, PORRA.",
+  "po {PLAYER}, eu ainda tenho que aguentar o **{PREV}** por **{TEMPO_PREV}** e agora tu por **{TEMPO}**? TOMANOCU, VÃO PROCURAR O QUE FAZER OS DOIS!",
+  "Ó {DONO}, ESSE {PREV_MENCAO} COM **{TEMPO_PREV}** E ESSE {PLAYER} COM **{TEMPO}** TÃO ACABANDO COMIGO! MANDA ELES PRA QUARENTENA, PELO AMOR DE DEUS!",
+  "**{TEMPO}** PRA TI, {PLAYER}, **{TEMPO_PREV}** PRO **{PREV}**, E **ZERO** DE PACIÊNCIA PRA MIM. O {AUTORIDADE} QUE AGUENTE VOCÊS DOIS AGORA.",
+  "{PLAYER}, O **{PREV_MENCAO}** JÁ DESISTIU? NÃO, AINDA FALTA **{TEMPO_PREV}** PRA ELE. TU TAMBÉM NÃO DESISTE, NÉ? **{TEMPO}**! VÃO SE FODER EM PAZ.",
+  "HIC! *o velho anota num guardanapo* {PREV}: **{TEMPO_PREV}**. {PLAYER}: **{TEMPO}**. RECADO PRO {DONO}: CONTRATE UM SEGURANÇA PRA ESSES DOIS PRECOCES.",
+  "TÃO SE ACHANDO OS DONOS DO GIRO, {PLAYER} E {PREV_MENCAO}? **{TEMPO}** E **{TEMPO_PREV}** DE CASTIGO. EU SÓ QUERO BEBER EM PAZ, PORRA, CHAMA O {AUTORIDADE} PRA RESOLVER ISSO."
+];
+
+// 15 frases novas de demora (o Dadonho espera ~5 segundos antes de responder)
+const frasesCooldownNovasDemora = [
+  "opa, pera aí, desculpa a demora, {PLAYER}. tava coçando o saco. falta **{TEMPO}** pro teu giro, otário.",
+  "demorei pra acordar, {PLAYER}? pois é. agora tu demora **{TEMPO}** pra girar de novo. tá vendo? custou esperar, né? otário.",
+  "*som de teclado quebrado* ...desculpa a demora, {PLAYER}, o velho tava bêbado. **{TEMPO}** ainda. ESPERA.",
+  "demorei de propósito, {PLAYER}. custou esperar? AGORA ESPERA MAIS **{TEMPO}**, OTÁRIO.",
+  "calma que eu tô acordando... *bocejo* desculpa a demora, {PLAYER}. teu cooldown é **{TEMPO}**. E sim, eu demorei só pra te irritar.",
+  "hmmm... *o Dadonho coça a cabeça* ...desculpa a demora, {PLAYER}, tava pensando na vida. falta **{TEMPO}** pro teu giro. espera quieto, porra.",
+  "custou esperar, {PLAYER}? pois é, eu também demorei 5 segundos de propósito. falta **{TEMPO}**, otário. aprende a ter paciência.",
+  "*o velho demora uma era geológica* ...opa, foi mal, {PLAYER}. **{TEMPO}** de cooldown. agora espera sem chorar, seu precoce.",
+  "demorei? demorei. e tu vai demorar **{TEMPO}** pra girar, {PLAYER}. tava vendo? custou esperar, né? otário.",
+  "espera aí... *som de coisa caindo* ...desculpa a demora, {PLAYER}. derrubei a cerveja no teclado. teu giro falta **{TEMPO}**. limpa aqui, já que tá de bobeira.",
+  "desculpa a demora, {PLAYER}, tava no banheiro. **{TEMPO}** pro cooldown. e não, eu não vou explicar mais que isso.",
+  "tô velho, {PLAYER}, demoro pra responder mesmo. mas o cooldown é **{TEMPO}** e não perdoa. espera aí, otário.",
+  "demorou? *bocejo* ...desculpa, {PLAYER}, tava dormindo no balcão. falta **{TEMPO}**. agora aguenta, custou esperar né?",
+  "*o Dadonho demora, cochila, acorda* ...ah, {PLAYER}! desculpa a demora. **{TEMPO}** pro teu giro. e antes que pergunte: sim, foi de propósito.",
+  "demorei 5 segundos só pra ver tua cara de ansioso, {PLAYER}. custou esperar? agora espera mais **{TEMPO}**, otário."
+];
+
+// Punições por insistência: 4ª tentativa bloqueada = 50h; próxima = 100h.
+const frasePunicao50 = "MERMAO TU JA ME ENXEU O SACO. FODASE 50 HORAS AGORA PRA TU GIRAR, E SE FALAR DE NOVO VAI SER 100";
+
+const frasesPunicao100 = [
+  "FALEI QUE IA SER 100, {PLAYER}. AGORA SÃO **100 HORAS** PRA TU GIRAR, PORRA. PARA DE FALAR COMIGO, MERMÃO.",
+  "**{TEMPO}**, {PLAYER}! EU AVISEI QUE IA SER 100. TU NÃO ESCUTA, SEU SURDO DO CARALHO? AGORA AGUENTA.",
+  "AUMENTOU! **100 HORAS** PRA TU GIRAR, {PLAYER}. TÁ FELIZ? PORQUE EU TÔ PUTA DA VIDA. CHAMA O {DONO} PRA VER ESSA MERDA.",
+  "PEDIU? GANHOU. **{TEMPO}** DE COOLDOWN AGORA, {PLAYER}. DA PRÓXIMA VEZ QUE FALAR EU DOBRO... MENTIRA, JÁ É 100, SE FODER.",
+  "EU FALEI PRA PARAR DE FALAR COMIGO, {PLAYER}. AGORA SÃO **100 HORAS**, PORRA. VAI PENSAR NA VIDA."
+];
+
+const frasesPunicao100Repetida = [
+  "JÁ SÃO **100 HORAS**, {PLAYER}. PARA DE FALAR COMIGO, PORRA. **{TEMPO}** AINDA!",
+  "TU É SURDO, {PLAYER}? JÁ FALEI: **100 HORAS**! FALTAM **{TEMPO}**. SOME DAQUI!",
+  "NÃO VAI MUDAR, {PLAYER}. **100 HORAS** DE CASTIGO E **{TEMPO}** PRA CUMPRIR. PARA DE ME ENCHER O SACO!",
+  "*Dadonho te olha em silêncio* ...{PLAYER}, **{TEMPO}**. É 100 HORAS. JÁ ERA. TCHAU."
+];
+
+// ---------------------------------------------------------------------------
+// Frases exclusivas do usuário 1035986117251575808 ("indiano neto").
+// Ele não usa nenhuma das frases normais do giro: só estas.
+// Placeholders: {X} = resultado do giro, {JOGADOR} = menção de quem girou.
+// Itens com imagem enviam o arquivo assets/<imagem> junto da mensagem.
+// ---------------------------------------------------------------------------
+const USUARIO_ESPECIAL_ID = "1035986117251575808";
+
+const frasesUsuarioEspecial = [
+  { texto: "eae indiano neto como vai tu tirou {X}" },
+  { texto: "arrota, aaaa poxa to mau vou ter que ir ate o padri pablo m- padre pla- plabo de padre melo aaaaa qual nome daquele cara? tu tirou {X}" },
+  { texto: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaa  o the huck ta atras de mim tu tirou {X}", imagem: "the-huck.jpg", mencionarJogador: true },
+  { texto: "caralho tava aqui na apaizana so lembrei da quela menina a su- tu tirou {X}" },
+  { texto: "MEU DEUS DO CEU TEM UM PINTO ROXO NO MEU QUARTO o indiano neto tirou {X}" },
+  { texto: "conguitos ta querendo que eu gire dados pra ele, legal tu tirou {X} ta" },
+  { texto: "'Xibiuliso'? cara tu é um lixo mesmo pra escolher nome de nick em pedro. tu tirou {X}" },
+  { texto: "porra vei eu queria muito usar um chinbelo quadrado com a cara de u certo alguem. tu tirou {X}", imagem: "the-huck.jpg", mencionarJogador: true },
+  { texto: "IHUHUL PULO E GRITO ZAWARDO IHULHUL E {JOGADOR} tirou {X} ihulhul" },
+  { texto: "eu preciso dançar hoje no faroeste preciso encontrar meu ca------VALO tirou {X}" },
+  { texto: "D4C avança contra pedro porem ele tinha sido arcado pela flecha de stand e adquiu o poder do petroleum o sand preto. tu tirou {X}" },
+  { texto: "zebele é um noe de uma cidade ou nao´ou sim ou nao deve serdo sao paulo, paulista sao paulo paulista sao paulo paulista sao paulo paulista tu tirou {X} sao paulo paulista" },
+  { texto: "tu ja reparou que tu é preto ate no minecraft ? tirou {X}" }
+];
+
+// Lista completa (mantida para compatibilidade e contagem)
+const frasesCooldown = [
+  ...frasesCooldownAntigas,
+  ...frasesCooldownNovasGerais,
+  ...frasesCooldownNovasPrevio,
+  ...frasesCooldownNovasDemora
+];
+
 module.exports = {
   frasesNumericas,
   frasesSelf,
@@ -230,6 +400,15 @@ module.exports = {
   frasesBoth,
   frasesEventoZoarAnterior,
   frasesEventoGeral,
-  frasesCooldown
+  frasesCooldownAntigas,
+  frasesCooldownNovasGerais,
+  frasesCooldownNovasPrevio,
+  frasesCooldownNovasDemora,
+  frasesCooldown,
+  frasePunicao50,
+  frasesPunicao100,
+  frasesPunicao100Repetida,
+  USUARIO_ESPECIAL_ID,
+  frasesUsuarioEspecial
 };
 

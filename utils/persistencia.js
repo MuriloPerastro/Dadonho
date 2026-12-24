@@ -9,11 +9,13 @@ const {
     obterConfiguracao
 } = require("./configuracoes");
 
-// Backup das configurações em mensagens do Discord.
+// Backup das configurações em uma mensagem do Discord, mas somente em canal
+// privado (ou no canal explicitamente definido em DADONHO_CONFIG_CHANNEL_ID).
 // Isso faz canal/bônus/cargos sobreviverem a deploys que apagam a pasta dados/.
 const MARCA = "DADONHO_CONFIG_V1";
 const LIMITE_PARTE = 1500;
 const MAX_CANAIS_BUSCA = 40;
+const MAX_CANAIS_LIMPEZA = 25;
 
 const canaisPorGuild = new Map();
 const mensagensPorGuild = new Map();
@@ -39,6 +41,10 @@ function temDados(configuracao) {
     return Object.keys(configuracao).some((chave) => chave !== "atualizadoEm");
 }
 
+function idCanalEnv() {
+    return process.env.DADONHO_CONFIG_CHANNEL_ID || process.env.CONFIG_CHANNEL_ID || "";
+}
+
 function podeUsarCanal(canal, guild) {
     if (!canal) return false;
     if (typeof canal.isTextBased === "function" && !canal.isTextBased()) return false;
@@ -62,6 +68,100 @@ function podeUsarCanal(canal, guild) {
     );
 }
 
+function ehCanalPrivado(canal, guild) {
+    const todos = guild?.roles?.everyone;
+    if (!canal || !todos || typeof canal.permissionsFor !== "function") return false;
+
+    const permissoes = canal.permissionsFor(todos);
+    return Boolean(permissoes) && !permissoes.has(PermissionFlagsBits.ViewChannel);
+}
+
+function ehCanalDeBackupPermitido(canal, guild) {
+    if (!podeUsarCanal(canal, guild)) return false;
+
+    const idEnv = idCanalEnv();
+    if (idEnv && canal.id === idEnv) return true;
+
+    return ehCanalPrivado(canal, guild);
+}
+
+async function tentarCriarCanalConfig(guild) {
+    const eu = guild?.members?.me || guild?.members?.cache?.get?.(cliente?.user?.id);
+    const permissoes = eu?.permissions;
+
+    if (!permissoes?.has?.(PermissionFlagsBits.ManageChannels)) return null;
+    if (!cliente?.user?.id || !guild?.channels?.create || !guild?.roles?.everyone) return null;
+
+    try {
+        const canal = await guild.channels.create({
+            name: "dadonho-config",
+            type: ChannelType.GuildText,
+            reason: "Canal privado de backup das configurações do Dadonho",
+            permissionOverwrites: [
+                {
+                    id: guild.roles.everyone.id,
+                    deny: [PermissionFlagsBits.ViewChannel]
+                },
+                {
+                    id: cliente.user.id,
+                    allow: [
+                        PermissionFlagsBits.ViewChannel,
+                        PermissionFlagsBits.SendMessages,
+                        PermissionFlagsBits.ReadMessageHistory
+                    ]
+                }
+            ]
+        });
+
+        console.log(`[persistencia] canal privado #${canal.name} criado em ${guild.name}.`);
+        return canal;
+    } catch (erro) {
+        console.warn(
+            `[persistencia] não consegui criar #dadonho-config privado em ${guild.name}: ` +
+            `${erro.message}. Crie o canal manualmente ou defina DADONHO_CONFIG_CHANNEL_ID.`
+        );
+        return null;
+    }
+}
+
+async function obterCanalSeguro(guild) {
+    const idEnv = idCanalEnv();
+    if (idEnv) {
+        const canalEnv = guild.channels?.cache?.get?.(idEnv);
+        if (podeUsarCanal(canalEnv, guild)) return canalEnv;
+        console.warn(`[persistencia] DADONHO_CONFIG_CHANNEL_ID=${idEnv} não é um canal utilizável em ${guild.name}.`);
+    }
+
+    const nomeConfig = /^dadonho[\s_-]*config/i;
+    const canalNomeado = guild.channels?.cache?.find?.(
+        (canal) => nomeConfig.test(canal.name || "") && podeUsarCanal(canal, guild)
+    );
+
+    if (canalNomeado) {
+        if (ehCanalPrivado(canalNomeado, guild)) return canalNomeado;
+        console.warn(
+            `[persistencia] #${canalNomeado.name} em ${guild.name} está público. ` +
+            "Torne-o privado para usar como backup."
+        );
+    }
+
+    const privados = valores(guild.channels?.cache)
+        .filter((canal) => podeUsarCanal(canal, guild) && ehCanalPrivado(canal, guild));
+
+    if (privados.length > 0) {
+        const pontuacao = (canal) => (
+            /(config|backup|bot|log|admin|mod|staff|privad)/i.test(canal.name || "") ? 1 : 0
+        );
+        privados.sort((a, b) =>
+            pontuacao(b) - pontuacao(a) ||
+            (a.rawPosition ?? a.position ?? 0) - (b.rawPosition ?? b.position ?? 0)
+        );
+        return privados[0];
+    }
+
+    return tentarCriarCanalConfig(guild);
+}
+
 function obterCanaisCandidatos(guild, configuracaoLocal) {
     const candidatos = [];
     const adicionar = (canal) => {
@@ -70,25 +170,29 @@ function obterCanaisCandidatos(guild, configuracaoLocal) {
         }
     };
 
-    const idEnv = process.env.DADONHO_CONFIG_CHANNEL_ID || process.env.CONFIG_CHANNEL_ID;
+    // Ordem de preferência: locais seguros primeiro, depois canais antigos/públicos
+    // (usados só para localizar e migrar um backup que tenha ficado no chat).
+    const idEnv = idCanalEnv();
     if (idEnv) adicionar(guild.channels?.cache?.get?.(idEnv));
 
     const nomeConfig = /^dadonho[\s_-]*config/i;
-    const canalNomeado = guild.channels?.cache?.find?.(
+    adicionar(guild.channels?.cache?.find?.(
         (canal) => nomeConfig.test(canal.name || "") && podeUsarCanal(canal, guild)
-    );
-    adicionar(canalNomeado);
+    ));
 
-    // Pista para reencontrar o backup mesmo depois de perder o arquivo local.
-    const canalJogo = guild.channels?.cache?.find?.(
-        (canal) => /(dadonho|1000|giro)/i.test(canal.name || "") && podeUsarCanal(canal, guild)
-    );
-    adicionar(canalJogo);
+    const privados = valores(guild.channels?.cache)
+        .filter((canal) => podeUsarCanal(canal, guild) && ehCanalPrivado(canal, guild));
+    for (const canal of privados) adicionar(canal);
 
-    adicionar(guild.systemChannel);
     if (configuracaoLocal?.canal) {
         adicionar(guild.channels?.cache?.get?.(configuracaoLocal.canal));
     }
+
+    adicionar(guild.channels?.cache?.find?.(
+        (canal) => /(dadonho|1000|giro)/i.test(canal.name || "") && podeUsarCanal(canal, guild)
+    ));
+
+    adicionar(guild.systemChannel);
 
     const textuais = valores(guild.channels?.cache)
         .filter((canal) => podeUsarCanal(canal, guild))
@@ -244,26 +348,77 @@ async function procurarConfig(guild, configuracaoLocal) {
     return { canal: candidatos[0], configuracao: null, mensagens: [] };
 }
 
+async function removerMensagensDeBackup(mensagens, canalAntigo, canalSeguro) {
+    if (!Array.isArray(mensagens) || mensagens.length === 0) return;
+    if (canalAntigo && canalSeguro && canalAntigo.id === canalSeguro.id) return;
+
+    for (const mensagem of mensagens) {
+        try {
+            await mensagem.delete();
+        } catch {
+            // talvez já tenha sido apagada
+        }
+    }
+}
+
+async function limparBackupsEmCanaisPublicos(guild) {
+    if (!cliente) return;
+
+    const canais = valores(guild?.channels?.cache)
+        .filter((canal) => podeUsarCanal(canal, guild) && !ehCanalDeBackupPermitido(canal, guild))
+        .slice(0, MAX_CANAIS_LIMPEZA);
+
+    for (const canal of canais) {
+        const mensagens = await buscarMensagens(canal, false);
+        for (const mensagem of mensagens) {
+            if (mensagem.author?.id !== cliente.user?.id) continue;
+            if (!mensagem.content?.includes(`${MARCA}|`)) continue;
+
+            try {
+                await mensagem.delete();
+            } catch {
+                // sem permissão ou já apagada
+            }
+        }
+    }
+}
+
 async function persistirGuild(guildId, canalParam = null, mensagensParam = null) {
     if (!cliente) return;
 
     const guild = cliente.guilds.cache.get(guildId);
     if (!guild) return;
 
-    let canal = canalParam || canaisPorGuild.get(guildId);
+    let canal = null;
+
+    if (canalParam && ehCanalDeBackupPermitido(canalParam, guild)) {
+        canal = canalParam;
+    }
+
+    if (!canal) {
+        const anterior = canaisPorGuild.get(guildId);
+        if (anterior && ehCanalDeBackupPermitido(anterior, guild)) canal = anterior;
+    }
+
+    if (!canal) {
+        canal = await obterCanalSeguro(guild);
+    }
+
+    if (!canal) {
+        console.warn(
+            `[persistencia] nenhum canal privado de backup em ${guild.name}. ` +
+            "Crie um canal privado #dadonho-config (ou defina DADONHO_CONFIG_CHANNEL_ID)."
+        );
+        return;
+    }
+
+    const canalAnterior = canaisPorGuild.get(guildId);
     let mensagens = Array.isArray(mensagensParam)
         ? mensagensParam
         : (mensagensPorGuild.get(guildId) || []);
 
-    if (!canal) {
-        const achado = await procurarConfig(guild, obterConfiguracao(guildId));
-        canal = achado?.canal || null;
-        if (achado?.mensagens?.length) mensagens = achado.mensagens;
-    }
-
-    if (!canal) {
-        console.warn(`[persistencia] nenhum canal disponível para salvar a configuração de ${guild.name}.`);
-        return;
+    if (canalAnterior && canalAnterior.id !== canal.id) {
+        mensagens = [];
     }
 
     if (!mensagens.length) {
@@ -305,49 +460,69 @@ async function persistirGuild(guildId, canalParam = null, mensagensParam = null)
 }
 
 async function carregarGuild(guild) {
-    const local = obterConfiguracao(guild.id);
-    const achado = await procurarConfig(guild, local);
-    const localTemDados = temDados(local);
+    const localInicial = obterConfiguracao(guild.id);
+    const achado = await procurarConfig(guild, localInicial);
+    const localTemDados = temDados(localInicial);
+    let configuracaoAtual = localInicial;
 
-    if (!achado) {
-        console.warn(`[persistencia] não encontrei canal para ${guild.name}; configuração ficará só no arquivo local.`);
-        return;
-    }
-
-    canaisPorGuild.set(guild.id, achado.canal);
-
-    if (achado.configuracao) {
+    if (achado?.configuracao) {
         const remoto = achado.configuracao;
-        const localTs = Number(local.atualizadoEm) || 0;
+        const localTs = Number(localInicial.atualizadoEm) || 0;
         const remotoTs = Number(remoto.atualizadoEm) || 0;
 
         if (!localTemDados || remotoTs > localTs) {
-            const todas = lerConfiguracoes();
-            todas[guild.id] = {
+            configuracaoAtual = {
                 ...remoto,
                 atualizadoEm: remotoTs || Date.now()
             };
+            const todas = lerConfiguracoes();
+            todas[guild.id] = configuracaoAtual;
             salvarConfiguracoes(todas);
-            mensagensPorGuild.set(guild.id, achado.mensagens || []);
             console.log(`[persistencia] configurações de ${guild.name} restauradas do Discord.`);
-            return;
         }
+    }
 
+    if (temDados(configuracaoAtual) && !configuracaoAtual.atualizadoEm) {
+        configuracaoAtual = { ...configuracaoAtual, atualizadoEm: Date.now() };
+        const todas = lerConfiguracoes();
+        todas[guild.id] = configuracaoAtual;
+        salvarConfiguracoes(todas);
+    }
+
+    const canalSeguro = await obterCanalSeguro(guild);
+    const backupJaLocalSeguro = Boolean(
+        achado?.canal && canalSeguro && achado.canal.id === canalSeguro.id
+    );
+
+    if (backupJaLocalSeguro) {
+        canaisPorGuild.set(guild.id, canalSeguro);
         mensagensPorGuild.set(guild.id, achado.mensagens || []);
 
-        if (localTs > remotoTs) {
-            await persistirGuild(guild.id, achado.canal, achado.mensagens || []);
+        const localTs = Number(localInicial.atualizadoEm) || 0;
+        const remotoTs = Number(achado.configuracao?.atualizadoEm) || 0;
+
+        if (localTemDados && localTs > remotoTs) {
+            await persistirGuild(guild.id, canalSeguro, achado.mensagens || []);
         }
         return;
     }
 
-    if (localTemDados && !local.atualizadoEm) {
-        const todas = lerConfiguracoes();
-        todas[guild.id] = { ...local, atualizadoEm: Date.now() };
-        salvarConfiguracoes(todas);
+    // Backup não está em canal seguro (ou não existe): salva no canal seguro.
+    if (canalSeguro) {
+        canaisPorGuild.set(guild.id, canalSeguro);
+        await persistirGuild(guild.id, canalSeguro, []);
+    } else {
+        console.warn(
+            `[persistencia] nenhum canal privado de backup em ${guild.name}. ` +
+            "Crie um canal privado #dadonho-config (ou defina DADONHO_CONFIG_CHANNEL_ID) " +
+            "para as configurações sobreviverem a deploy."
+        );
     }
 
-    await persistirGuild(guild.id, achado.canal, []);
+    // Remove backup antigo que ficou em canal público (ex.: no chat do The 1000).
+    if (achado?.mensagens?.length) {
+        await removerMensagensDeBackup(achado.mensagens, achado.canal, canalSeguro);
+    }
 }
 
 async function iniciar(client) {
@@ -355,12 +530,21 @@ async function iniciar(client) {
 
     cliente = client;
     promessaInicializacao = (async () => {
-        for (const guild of valores(client.guilds?.cache)) {
+        const guilds = valores(client.guilds?.cache);
+
+        for (const guild of guilds) {
             try {
                 await carregarGuild(guild);
             } catch (erro) {
                 console.error(`[persistencia] erro ao carregar ${guild.name}:`, erro);
             }
+        }
+
+        // Limpeza assíncrona de qualquer mensagem de backup que tenha sobrado em canal público.
+        for (const guild of guilds) {
+            limparBackupsEmCanaisPublicos(guild).catch((erro) => {
+                console.error(`[persistencia] erro ao limpar backup antigo em ${guild.name}:`, erro);
+            });
         }
     })().catch((erro) => {
         console.error("[persistencia] erro na inicialização:", erro);
@@ -395,6 +579,8 @@ module.exports = {
         montarPartes,
         extrairConfig,
         obterCanaisCandidatos,
-        temDados
+        temDados,
+        ehCanalPrivado,
+        ehCanalDeBackupPermitido
     }
 };

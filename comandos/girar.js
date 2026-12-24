@@ -14,14 +14,27 @@ module.exports = {
             });
         }
 
+        let adiado = false;
+
         return executarGiro({
             guildId: interaction.guildId,
             channelId: interaction.channelId,
             guild: interaction.guild,
             user: interaction.user,
             member: interaction.member,
-            responderEphemeral: (content, opts = {}) => interaction.reply({ content, ephemeral: true, ...opts }),
-            responder: (content, opts = {}) => interaction.reply({ content, ...opts }),
+            adiarResposta: async () => {
+                if (adiado || interaction.deferred || interaction.replied) return;
+                await interaction.deferReply({ ephemeral: true });
+                adiado = true;
+            },
+            responderEphemeral: (content, opts = {}) => {
+                if (adiado) return interaction.editReply({ content, ...opts });
+                return interaction.reply({ content, ephemeral: true, ...opts });
+            },
+            responder: (content, opts = {}) => {
+                if (adiado) return interaction.editReply({ content, ...opts });
+                return interaction.reply({ content, ...opts });
+            },
             responderFollowUp: (payload) => interaction.followUp(payload)
         });
     }
