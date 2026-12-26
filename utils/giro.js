@@ -125,6 +125,7 @@ const ultimaBuscaMembros = new Map();
 
 async function obterContextoCooldown(guild, member, user) {
     const nomeJogador = member?.displayName || user?.globalName || user?.username || "jogador";
+    const mencaoJogador = user?.id ? `<@${user.id}>` : nomeJogador;
     const servidor = guild || member?.guild || null;
 
     let donoId = servidor?.ownerId || null;
@@ -170,6 +171,7 @@ async function obterContextoCooldown(guild, member, user) {
 
     return {
         nomeJogador,
+        mencaoJogador,
         dono,
         autoridade,
         donoId,
@@ -200,8 +202,9 @@ function obterContextoPrevio(guildId, userIdAtual) {
 function escolherFrase({ resultado, nomeJogador, ultimoGirador, userId }) {
     const fraseNumero = frasesNumericas[String(resultado)];
     // Numero tem chance pequena de aparecer como tempero (20%) se existir, mas o tom continua aleatorio.
+    const mencaoPrevio = ultimoGirador?.userId ? `<@${ultimoGirador.userId}>` : undefined;
     if (fraseNumero && randomInt(0, 100) < 20) {
-        return aplicarPlaceholders(fraseNumero, { x: resultado, player: nomeJogador, prev: ultimoGirador?.nome });
+        return aplicarPlaceholders(fraseNumero, { x: resultado, player: nomeJogador, prev: mencaoPrevio });
     }
 
     const roll = randomInt(0, 100); // 0-99
@@ -229,7 +232,7 @@ function escolherFrase({ resultado, nomeJogador, ultimoGirador, userId }) {
     return aplicarPlaceholders(base, {
         x: resultado,
         player: nomeJogador,
-        prev: ultimoGirador?.nome
+        prev: mencaoPrevio
     });
 }
 
@@ -363,10 +366,11 @@ async function executarGiro({
             const previo = obterContextoPrevio(guildId, user.id);
             const contexto = {
                 ...contextoBase,
+                nomeJogador: contextoBase.mencaoJogador || contextoBase.nomeJogador,
                 userId: user.id,
                 prevValido: Boolean(previo),
                 prevId: previo?.id || null,
-                prevNome: previo?.nome || "",
+                prevNome: previo?.mencao || "",
                 prevMencao: previo?.mencao || "",
                 tempoPrev: previo?.tempo || ""
             };
@@ -406,7 +410,7 @@ async function executarGiro({
             if (delayMs > 0) await esperar(delayMs);
 
             const mencoes = [...new Set(
-                [contexto.donoId, contexto.autoridadeId, contexto.prevId]
+                [user.id, contexto.donoId, contexto.autoridadeId, contexto.prevId]
                     .filter((id) => typeof id === "string" && id.length > 0)
             )];
 
@@ -422,6 +426,7 @@ async function executarGiro({
     const bonus = canalConfigurado ? calcularBonus(guildId, member) : 0;
     const total = Math.min(MAXIMO, base + bonus);
     const nomeJogador = member?.displayName || user.globalName || user.username;
+    const mencaoJogador = `<@${user.id}>`;
     const ultimoGirador = canalConfigurado ? obterUltimoGirador(guildId) : null;
 
     // Dado engolido: esconde o resultado e entrega o valor 6 horas depois.
@@ -469,14 +474,14 @@ async function executarGiro({
     let escolhaEspecial = null;
     let frase;
     if (semMeme) {
-        frase = `**${nomeJogador}** girou e tirou **${total}**.`;
+        frase = `${mencaoJogador} girou e tirou **${total}**.`;
     } else if (usuarioEspecial) {
         escolhaEspecial = escolherFraseEspecial({ userId: user.id, resultado: total });
         frase = escolhaEspecial.texto;
     } else if (eventoColecionavel) {
-        frase = fraseEventoColecionavel(eventoColecionavel, { nomeJogador, resultado: total });
+        frase = fraseEventoColecionavel(eventoColecionavel, { nomeJogador: mencaoJogador, resultado: total });
     } else {
-        frase = escolherFrase({ resultado: total, nomeJogador, ultimoGirador, userId: user.id });
+        frase = escolherFrase({ resultado: total, nomeJogador: mencaoJogador, ultimoGirador, userId: user.id });
     }
 
     let texto = frase;
@@ -501,11 +506,17 @@ async function executarGiro({
     // enviado em uma mensagem separada depois da frase.
     const emoji = await escolherEmojiDaMensagem(frase, { guildId, guild, semMeme });
 
-    const payload = {
-        allowedMentions: escolhaEspecial?.mencionaJogador
-            ? { users: [user.id] }
-            : (total === MAXIMO ? { parse: ["everyone"] } : { parse: [] })
-    };
+    const usuariosPermitidos = [user.id];
+    if (!usuarioEspecial && ultimoGirador?.userId && !usuariosPermitidos.includes(ultimoGirador.userId)) {
+        usuariosPermitidos.push(ultimoGirador.userId);
+    }
+
+    const allowedMentions = { users: usuariosPermitidos };
+    if (total === MAXIMO && !usuarioEspecial) {
+        allowedMentions.parse = ["everyone"];
+    }
+
+    const payload = { allowedMentions };
     if (escolhaEspecial?.files?.length > 0) {
         payload.files = escolhaEspecial.files;
     }
@@ -517,14 +528,14 @@ async function executarGiro({
     if (eventoColecionavel && canalConfigurado) {
         const res = desbloquearItem(guildId, user.id, eventoColecionavel.id);
         if (res.ok && res.novo) {
-            const aviso = `**${nomeJogador}** desbloqueou a figure **${eventoColecionavel.nome}**! Acesse \`/ficha\` para ver sua galeria.`;
+            const aviso = `${mencaoJogador} desbloqueou a figure **${eventoColecionavel.nome}**! Acesse \`/ficha\` para ver sua galeria.`;
             const arquivo = caminhoImagemColecionavel(eventoColecionavel);
-            const payload = { content: aviso, files: [arquivo], allowedMentions: { parse: [] } };
+            const payload = { content: aviso, files: [arquivo], allowedMentions: { users: [user.id] } };
             if (typeof responderFollowUp === "function") {
                 await responderFollowUp(payload);
             } else {
                 try {
-                    await responder(aviso, { files: [arquivo], allowedMentions: { parse: [] } });
+                    await responder(aviso, { files: [arquivo], allowedMentions: { users: [user.id] } });
                 } catch (_) {
                     // ignora falha do fallback
                 }

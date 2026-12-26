@@ -10,7 +10,7 @@ const { executarGiro } = require("./utils/giro");
 const persistencia = require("./utils/persistencia");
 const emojis = require("./utils/emojis");
 const dadosEngolidos = require("./utils/dados_engolidos");
-const { criarBotaoRerollSingle, criarBotaoRerollMulti, decodePayload } = require("./utils/reroll");
+const { criarBotaoRerollSingle, criarBotaoRerollMulti, decodePayload, responderReroll } = require("./utils/reroll");
 
 const client = new Client({
     intents: [
@@ -70,56 +70,6 @@ function limitarTexto(texto, max = 1900) {
     const s = String(texto ?? "");
     if (s.length <= max) return s;
     return s.slice(0, max - 20) + "\n...(cortado)";
-}
-
-async function responderReroll(interaction, payload) {
-    try {
-        if (payload.t === "s") {
-            const expr = String(payload.e || "").trim();
-            if (!expr) return interaction.reply({ content: "Não consegui ler essa rolagem pra rolar de novo.", ephemeral: true });
-
-            const resultado = interpretarExpressao(expr);
-            if (!resultado.sucesso) {
-                return interaction.reply({ content: `Não consegui rolar de novo: ${resultado.mensagem}`, ephemeral: true });
-            }
-
-            const row = criarBotaoRerollSingle(expr);
-            const content = limitarTexto(resultado.mensagem);
-            return interaction.reply({
-                content,
-                components: row ? [row] : [],
-                allowedMentions: { parse: [] }
-            });
-        }
-
-        if (payload.t === "m") {
-            const exprs = Array.isArray(payload.e) ? payload.e.map((e) => String(e).trim()).filter(Boolean).slice(0, 5) : [];
-            if (exprs.length === 0) return interaction.reply({ content: "Não consegui ler essas rolagens pra rolar de novo.", ephemeral: true });
-
-            const respostas = [];
-            for (const expr of exprs) {
-                const r = interpretarExpressao(expr);
-                if (r.sucesso) respostas.push(r.mensagem);
-            }
-            if (respostas.length === 0) {
-                return interaction.reply({ content: "Não consegui rolar essas expressões de novo.", ephemeral: true });
-            }
-
-            const row = criarBotaoRerollMulti(exprs);
-            return interaction.reply({
-                content: limitarTexto(respostas.join("\n\n")),
-                components: row ? [row] : [],
-                allowedMentions: { parse: [] }
-            });
-        }
-
-        return interaction.reply({ content: "Não consegui rolar de novo.", ephemeral: true });
-    } catch (erro) {
-        console.error("Erro no reroll:", erro);
-        const msg = { content: "Deu erro ao rolar de novo.", ephemeral: true };
-        if (interaction.replied || interaction.deferred) return interaction.followUp(msg).catch(() => {});
-        return interaction.reply(msg).catch(() => {});
-    }
 }
 
 // Trata interações (slash commands + botões).

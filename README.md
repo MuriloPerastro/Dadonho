@@ -40,7 +40,7 @@ O Dadonho lê as mensagens e responde quando encontra uma rolagem (as mensagens 
 | Inline | `ataque [d20+5] dano [2d6+3]` | Várias rolagens na mesma mensagem |
 | Cálculo | `r204+434-23`, `& 2+2` | Conta rápida com `+ - * /` e parênteses |
 
-Limites: até 100 dados por mensagem, dados com no mínimo 2 lados (ou `dF`) e expressão de até 300 caracteres. O Dadonho responde no formato `` ` resultado ` ⟵ [dados] fórmula `` e inclui o botão **Rolar de novo**, que repete a mesma rolagem sem apagar a resposta original.
+Limites: até 100 dados por mensagem, dados com no mínimo 2 lados (ou `dF`) e expressão de até 300 caracteres. O Dadonho responde no formato `` ` resultado ` ⟵ [dados] fórmula `` e inclui o botão **Rolar de novo**, que repete a mesma rolagem sem apagar a resposta original. Ao clicar no botão, a nova resposta marca com `@` quem clicou.
 
 ### Giro diário (1 a 1000)
 
@@ -50,7 +50,8 @@ Limites: até 100 dados por mensagem, dados com no mínimo 2 lados (ou `dF`) e e
 - Quando o resultado final é **1000**, registra o feito.
 - Eventos raros no giro podem desbloquear **figures colecionáveis**.
 - Modo sem meme por usuário (`/semmeme`) para ocultar as frases.
-- Quem tenta girar antes da hora recebe uma das **158 frases de cooldown**, com gritaria, xingamento, nome do jogador, menções ao dono/autoridade do servidor, referências a quem girou antes (e ao tempo restante dele) e frases que falam de demora.
+- Todas as mensagens do The 1000 marcam o jogador com `@` (`<@id>`) em vez de usar o nome, então o nome exibido é sempre o atual mesmo se a pessoa trocar de nome.
+- Quem tenta girar antes da hora recebe uma das **158 frases de cooldown**, com gritaria, xingamento, marcação do jogador, menções ao dono/autoridade do servidor, referências a quem girou antes (e ao tempo restante dele) e frases que falam de demora.
 - Algumas frases de demora fazem o Dadonho esperar cerca de **5 segundos** antes de responder, como se estivesse acordando.
 - Depois de **60% das mensagens do The 1000** (resultado e cooldown/punição), o Dadonho envia uma **mensagem separada só com um emoji customizado do servidor**, escolhido de acordo com o contexto da frase. O modo `/semmeme` não usa emojis.
 - **Dado engolido:** quando o resultado é **30 ou menos**, há **10% de chance** de o Dadonho responder `eita, engoli o dado, sem meme volta em umas 6 horas que te passo o valor` sem mostrar o número. Exatamente **6 horas depois**, ele marca quem girou e entrega o valor: `foi mlal ta dificil de ler mas deu X, desculpa a demora hoje foi foda`. As entregas pendentes ficam salvas em `dados/dados_engolidos.json` e são retomadas se o bot reiniciar. Não acontece no modo `/semmeme`.
@@ -78,6 +79,7 @@ Limites: até 100 dados por mensagem, dados com no mínimo 2 lados (ou `dF`) e e
 
 | Comando | Descrição |
 |---|---|
+| `/falar mensagem:texto` | Faz o Dadonho enviar a mensagem no canal sem mostrar o uso do comando (menções a usuários liberadas; sem `@everyone`/cargos). |
 | `/configurar canal:#canal` | Define o canal do The 1000 (giro). |
 | `/bonus ativar` | Ativa os bônus por cargo. |
 | `/bonus desativar` | Desativa os bônus por cargo. |

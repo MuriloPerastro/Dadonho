@@ -1,4 +1,16 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+const { interpretarExpressao } = require("./parser/interpretador");
+
+function limitarTexto(texto, max = 1900) {
+    const s = String(texto ?? "");
+    if (s.length <= max) return s;
+    return s.slice(0, max - 20) + "\n...(cortado)";
+}
+
+function adicionarMencao(texto, userId) {
+    const mencao = `<@${userId}>`;
+    return `${limitarTexto(texto, 1900 - mencao.length - 1)} ${mencao}`;
+}
 
 function encodePayload(payload) {
     // payload: { t: 's', e: '1d20+5' } or { t: 'm', e: ['d20','2d6'] }
@@ -42,4 +54,60 @@ function criarBotaoRerollMulti(expressoes) {
     return new ActionRowBuilder().addComponents(btn);
 }
 
-module.exports = { criarBotaoRerollSingle, criarBotaoRerollMulti, decodePayload };
+async function responderReroll(interaction, payload) {
+    try {
+        if (payload.t === "s") {
+            const expr = String(payload.e || "").trim();
+            if (!expr) return interaction.reply({ content: "Não consegui ler essa rolagem pra rolar de novo.", ephemeral: true });
+
+            const resultado = interpretarExpressao(expr);
+            if (!resultado.sucesso) {
+                return interaction.reply({ content: `Não consegui rolar de novo: ${resultado.mensagem}`, ephemeral: true });
+            }
+
+            const row = criarBotaoRerollSingle(expr);
+            const userId = interaction.user.id;
+            return interaction.reply({
+                content: adicionarMencao(resultado.mensagem, userId),
+                components: row ? [row] : [],
+                allowedMentions: { parse: [], users: [userId] }
+            });
+        }
+
+        if (payload.t === "m") {
+            const exprs = Array.isArray(payload.e) ? payload.e.map((e) => String(e).trim()).filter(Boolean).slice(0, 5) : [];
+            if (exprs.length === 0) return interaction.reply({ content: "Não consegui ler essas rolagens pra rolar de novo.", ephemeral: true });
+
+            const respostas = [];
+            for (const expr of exprs) {
+                const r = interpretarExpressao(expr);
+                if (r.sucesso) respostas.push(r.mensagem);
+            }
+            if (respostas.length === 0) {
+                return interaction.reply({ content: "Não consegui rolar essas expressões de novo.", ephemeral: true });
+            }
+
+            const row = criarBotaoRerollMulti(exprs);
+            const userId = interaction.user.id;
+            return interaction.reply({
+                content: adicionarMencao(respostas.join("\n\n"), userId),
+                components: row ? [row] : [],
+                allowedMentions: { parse: [], users: [userId] }
+            });
+        }
+
+        return interaction.reply({ content: "Não consegui rolar de novo.", ephemeral: true });
+    } catch (erro) {
+        console.error("Erro no reroll:", erro);
+        const msg = { content: "Deu erro ao rolar de novo.", ephemeral: true };
+        if (interaction.replied || interaction.deferred) return interaction.followUp(msg).catch(() => {});
+        return interaction.reply(msg).catch(() => {});
+    }
+}
+
+module.exports = {
+    criarBotaoRerollSingle,
+    criarBotaoRerollMulti,
+    decodePayload,
+    responderReroll
+};
