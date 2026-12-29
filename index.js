@@ -86,7 +86,8 @@ async function prepararRolagemJare(message, texto) {
         }
     }
     await dormir(atrasoJareMs());
-    return `${texto}\n\n${escolherFraseJareRolagem()}`;
+    const quip = escolherFraseJareRolagem();
+    return `${limitarTexto(texto, 1900 - quip.length - 2)}\n\n${quip}`;
 }
 
 // Trata interações (slash commands + botões).

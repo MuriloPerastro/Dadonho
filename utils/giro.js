@@ -169,8 +169,8 @@ async function obterContextoCooldown(guild, member, user) {
         if (melhor) autoridadeId = melhor.id;
     }
 
-    const dono = donoId ? `<@${donoId}>` : "o dono do servidor";
-    const autoridade = autoridadeId ? `<@${autoridadeId}>` : dono;
+    const dono = rotuloUsuario(donoId, "o dono do servidor");
+    const autoridade = rotuloUsuario(autoridadeId, dono);
 
     return {
         nomeJogador,
@@ -618,12 +618,13 @@ async function executarGiro({
         if (res.ok && res.novo) {
             const aviso = `${mencaoJogador} desbloqueou a figure **${eventoColecionavel.nome}**! Acesse \`/ficha\` para ver sua galeria.`;
             const arquivo = caminhoImagemColecionavel(eventoColecionavel);
-            const payload = { content: aviso, files: [arquivo], allowedMentions: { users: [user.id] } };
+            const allowedMentions = { users: semJare([user.id]) };
+            const payload = { content: aviso, files: [arquivo], allowedMentions };
             if (typeof responderFollowUp === "function") {
                 await responderFollowUp(payload);
             } else {
                 try {
-                    await responder(aviso, { files: [arquivo], allowedMentions: { users: [user.id] } });
+                    await responder(aviso, { files: [arquivo], allowedMentions });
                 } catch (_) {
                     // ignora falha do fallback
                 }
@@ -644,6 +645,7 @@ module.exports = {
         escolherFraseEspecial,
         ehUsuarioEspecial,
         aplicarPlaceholders,
+        obterContextoCooldown,
         obterContextoPrevio,
         POOL_COOLDOWN_GERAL,
         POOL_COOLDOWN_PREVIO,

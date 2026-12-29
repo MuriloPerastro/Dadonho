@@ -15,7 +15,8 @@ function adicionarMencao(texto, userId) {
 }
 
 function adicionarQuipJare(texto) {
-    return limitarTexto(`${limitarTexto(texto)}\n\n${escolherFraseJareRolagem()}`);
+    const quip = escolherFraseJareRolagem();
+    return `${limitarTexto(texto, 1900 - quip.length - 2)}\n\n${quip}`;
 }
 
 async function responderTextoReroll(interaction, { texto, row, userId }) {
