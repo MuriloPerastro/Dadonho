@@ -4,6 +4,7 @@ const { randomUUID } = require("node:crypto");
 
 const emojis = require("./emojis");
 const { fraseDadoEngolidoDepois } = require("./frases");
+const { ehJare, rotuloUsuario } = require("./jare");
 
 const caminhoArquivo = path.join(__dirname, "..", "dados", "dados_engolidos.json");
 const ATRASO_MS = 6 * 60 * 60 * 1000;
@@ -65,7 +66,7 @@ function salvarPendentes(lista) {
 
 function montarMensagemEntrega(registro) {
     const texto = String(fraseDadoEngolidoDepois).replace("{X}", "`" + registro.valor + "`");
-    return `<@${registro.userId}> ${texto}`;
+    return `${rotuloUsuario(registro.userId)} ${texto}`;
 }
 
 function programar(registro) {
@@ -119,7 +120,7 @@ async function entregar(id) {
         const conteudo = montarMensagemEntrega(registro);
         await canal.send({
             content: conteudo,
-            allowedMentions: { users: [registro.userId] }
+            allowedMentions: ehJare(registro.userId) ? { parse: [] } : { users: [registro.userId] }
         });
 
         // Emoji contextual em ~60% das mensagens, em uma mensagem separada.

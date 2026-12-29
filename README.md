@@ -42,6 +42,8 @@ O Dadonho lê as mensagens e responde quando encontra uma rolagem (as mensagens 
 
 Limites: até 100 dados por mensagem, dados com no mínimo 2 lados (ou `dF`) e expressão de até 300 caracteres. O Dadonho responde no formato `` ` resultado ` ⟵ [dados] fórmula `` e inclui o botão **Rolar de novo**, que repete a mesma rolagem sem apagar a resposta original. Ao clicar no botão, a nova resposta marca com `@` quem clicou.
 
+O usuário `593132607928270888` (`jare`) tem tratamento especial nas rolagens e no botão **Rolar de novo**: a resposta demora 5 segundos ou mais, ganha uma provocação própria no final e usa `jare` no texto em vez de `<@id>`, sem pingar.
+
 ### Giro diário (1 a 1000)
 
 - Sorteia um número de **1 a 1000**.
@@ -50,13 +52,14 @@ Limites: até 100 dados por mensagem, dados com no mínimo 2 lados (ou `dF`) e e
 - Quando o resultado final é **1000**, registra o feito.
 - Eventos raros no giro podem desbloquear **figures colecionáveis**.
 - Modo sem meme por usuário (`/semmeme`) para ocultar as frases.
-- Todas as mensagens do The 1000 marcam o jogador com `@` (`<@id>`) em vez de usar o nome, então o nome exibido é sempre o atual mesmo se a pessoa trocar de nome.
+- Todas as mensagens do The 1000 marcam o jogador com `@` (`<@id>`) em vez de usar o nome, então o nome exibido é sempre o atual mesmo se a pessoa trocar de nome. Exceção: o usuário `593132607928270888` (`jare`) é chamado de `jare`, sem ping.
 - Quem tenta girar antes da hora recebe uma das **158 frases de cooldown**, com gritaria, xingamento, marcação do jogador, menções ao dono/autoridade do servidor, referências a quem girou antes (e ao tempo restante dele) e frases que falam de demora.
 - Algumas frases de demora fazem o Dadonho esperar cerca de **5 segundos** antes de responder, como se estivesse acordando.
 - Depois de **60% das mensagens do The 1000** (resultado e cooldown/punição), o Dadonho envia uma **mensagem separada só com um emoji customizado do servidor**, escolhido de acordo com o contexto da frase. O modo `/semmeme` não usa emojis.
-- **Dado engolido:** quando o resultado é **30 ou menos**, há **10% de chance** de o Dadonho responder `eita, engoli o dado, sem meme volta em umas 6 horas que te passo o valor` sem mostrar o número. Exatamente **6 horas depois**, ele marca quem girou e entrega o valor: `foi mlal ta dificil de ler mas deu X, desculpa a demora hoje foi foda`. As entregas pendentes ficam salvas em `dados/dados_engolidos.json` e são retomadas se o bot reiniciar. Não acontece no modo `/semmeme`.
-- Insistir no cooldown após a **4ª tentativa bloqueada** aplica **50 horas** de espera; tentar de novo durante essas 50h aumenta para **100 horas**. O castigo zera ao girar com sucesso, ao vencer o cooldown ou com `/resetgiro` / `/girofeito`.
+- **Dado engolido:** quando o resultado é **30 ou menos**, há **10% de chance** de o Dadonho responder `eita, engoli o dado, sem meme volta em umas 6 horas que te passo o valor` sem mostrar o número. Exatamente **6 horas depois**, ele marca quem girou (para o `jare`, chama `jare` sem ping) e entrega o valor: `foi mlal ta dificil de ler mas deu X, desculpa a demora hoje foi foda`. As entregas pendentes ficam salvas em `dados/dados_engolidos.json` e são retomadas se o bot reiniciar. Não acontece no modo `/semmeme`.
+- Insistir no cooldown após a **2ª tentativa bloqueada** aplica **50 horas** de espera; tentar de novo durante essas 50h aumenta para **100 horas**. O castigo zera ao girar com sucesso, ao vencer o cooldown ou com `/resetgiro` / `/girofeito`.
 - O usuário `1035986117251575808` ("indiano neto") tem **13 frases exclusivas** e só recebe essas frases quando gira (sem frases normais e sem eventos de colecionável). Duas delas enviam a imagem `assets/the-huck.jpg` marcando o jogador. No cooldown/punição e no modo `/semmeme` continuam valendo as regras normais.
+- O usuário `593132607928270888` (`jare`, jacaré baiano artista) tem **frases próprias** no giro, cooldown, punição e rolagens/reroll (baiano, artista, camisa de Dandadan, Instagram `jarepincel`, artes pro Solkão, jacaré e Dragon Ball), é chamado de `jare` **sem ping** e o Dadonho espera **5 a 8 segundos** antes de responder a ele. As piadas nunca dizem que ele é mau artista nem que IA desenha melhor.
 
 ### Galeria de figures
 

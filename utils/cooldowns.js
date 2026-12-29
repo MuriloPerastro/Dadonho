@@ -5,7 +5,7 @@ const caminhoArquivo = path.join(__dirname, "..", "dados", "cooldowns.json");
 const TEMPO_ESPERA = 24 * 60 * 60 * 1000;
 const TEMPO_PUNICAO_50 = 50 * 60 * 60 * 1000;
 const TEMPO_PUNICAO_100 = 100 * 60 * 60 * 1000;
-const TENTATIVAS_PARA_PUNICAO = 4;
+const TENTATIVAS_PARA_PUNICAO = 2;
 
 function garantirArquivo() {
     const dir = path.dirname(caminhoArquivo);

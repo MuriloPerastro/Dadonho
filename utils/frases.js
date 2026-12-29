@@ -385,6 +385,86 @@ const frasesUsuarioEspecial = [
   { texto: "tu ja reparou que tu é preto ate no minecraft ? tirou {X}" }
 ];
 
+// ---------------------------------------------------------------------------
+// Frases exclusivas do usuário 593132607928270888 ("jare"): jacaré baiano,
+// artista, camisa de Dandadan, Instagram jarepincel, artes pro Solkão.
+// As piadas são de amizade: nunca dizer que ele é mau artista ou que IA é melhor.
+// Placeholders: {X} = resultado do giro, {TEMPO} = tempo restante.
+// ---------------------------------------------------------------------------
+const JARE_ID = "593132607928270888";
+
+const frasesJareGiro = [
+  "jare, seu jacaré baiano artista, tirou {X}. nem a camisa de Dandadan salvou essa rolagem, porra.",
+  "olha o jare aí: desenha comissionado pro Solkão, mas pro dado tirou {X}. arte ótima, sorte duvidosa.",
+  "jare tirou {X}. baiano arretado, artista de mão cheia, mas nesse dado tu desenhou foi um fracasso.",
+  "HIC! jare, {X}? teu Instagram é jarepincel e mesmo assim não tem filtro que deixe esse número bonito.",
+  "jare, o jacaré baiano, tirou {X}. se fosse encomenda pro Solkão até que passava; como rolagem, foi feia.",
+  "jare achou que a camisa de Dandadan dava sorte e tomou {X}. artista bom, jogador de dado preguiçoso.",
+  "o jare desenha melhor do que rola, e olha que ele desenha bem pra caralho. resultado: {X}.",
+  "jare, seu jacaré baiano, {X}. desenha uma arte estilo Dragon Ball de graça que eu finjo que esse número foi bom.",
+  "jare veio todo artista, Instagram jarepincel na mão, comissão do Solkão no portfólio... e tirou {X}. parabéns, otário.",
+  "baiano, artista e jacaré: jare tirou {X}. três qualidades e nenhuma delas serve pra esperar o dado.",
+  "jare, {X}. se tu desenhasse tão bem quanto joga dado, ainda desenhava muito bem, mas esse número aí foi feio.",
+  "o jacaré baiano jare mandou {X}. Dandadan na camisa, arte pro Solkão na conta e zero vergonha na cara.",
+  "jare, {X}. teu traço é bonito, tua comissão pro Solkão é braba, mas teu azar no dado é uma obra de arte abstrata.",
+  "jare tirou {X}. continua desenhando, baiano, porque pra rolar dado tu tá precisando de aula com o Solkão.",
+  "olha o jare com {X}. jacaré baiano, artista respeitado, e ainda assim perdeu pro dado. clássico.",
+  "jare, {X}. camisa de Dandadan, Instagram jarepincel, comissão pro Solkão... e tu só me traz vergonha no dado.",
+  "HIC! jare tirou {X}. eu ia te xingar, mas lembrei que tu é artista e baiano; xinguei o dobro.",
+  "jare, seu jacaré baiano, {X}. faz uma arte minha estilo Dragon Ball de graça que eu paro de rir de ti.",
+  "o baiano jare desenhou pro Solkão, tem camisa de Dandadan e tirou {X}. talento não falta, sorte falta muito.",
+  "jare, {X}. se arte valesse ponto no dado tu era mil, mas aqui tu é só um jacaré baiano azarado."
+];
+
+const frasesJareCooldown = [
+  "espera {TEMPO} pra girar de novo, jare... mas se fizer uma arte minha no estilo Dragon Ball de graça, nois conversa.",
+  "calma aí, jare, seu jacaré baiano. falta {TEMPO} pro teu giro. desenha o Dadonho de Dragon Ball que eu penso no desconto.",
+  "jare, {TEMPO} de cooldown, porra! artista bom, baiano teimoso e ansioso igual criança. faz uma arte pro Solkão enquanto espera.",
+  "HIC! jare, seu jacaré baiano, falta {TEMPO}. a camisa de Dandadan não acelera cooldown, otário.",
+  "jare, {TEMPO} ainda. Instagram jarepincel não dá passe livre aqui; volta quando o dado acordar.",
+  "jare, {TEMPO} pra girar de novo. se tu me desenhar de Dragon Ball de graça eu finjo que esqueci teu cooldown... quase.",
+  "o jacaré baiano jare quer girar de novo? falta {TEMPO}! o Solkão te pagou bem, mas o dado não tem pena de artista.",
+  "jare, {TEMPO}, porra. baiano, artista e apressado: três coisas que não combinam com dado de mil lados.",
+  "espera {TEMPO}, jare. desenha uma arte minha estilo Dragon Ball de graça que nois conversa; de graça mesmo, sem choro.",
+  "jare, seu jacaré baiano, {TEMPO}. a comissão pro Solkão é bonita, mas o cooldown é mais bonito ainda.",
+  "calma, jare, {TEMPO}. eu vi a camisa de Dandadan, eu vi o Instagram jarepincel, e ainda assim não vou te liberar.",
+  "jare, {TEMPO} de castigo. vai desenhar que tu é bom nisso, porque pra esperar tu é péssimo.",
+  "HIC! {TEMPO}, jare. baiano artista não tem desconto no dado; no máximo uma arte estilo Dragon Ball de graça pra nois conversar.",
+  "jare, {TEMPO}! se tu fizer uma arte minha de Dragon Ball de graça eu prometo que reclamo menos. prometo nada, na verdade.",
+  "jare, seu jacaré baiano, volta em {TEMPO}. e traz uma arte pro Solkão de brinde que ele merece mais que tu."
+];
+
+const frasesJareRolagem = [
+  "jare, seu jacaré baiano frio, rola logo esse dado que a camisa de Dandadan está esperando.",
+  "jare, artista, o dado não é comissão do Solkão não; para de enrolar.",
+  "jare, baiano, faz uma arte minha de Dragon Ball de graça que eu paro de reclamar das tuas rolagens.",
+  "HIC! jare, seu jacaré baiano, Instagram jarepincel nas alturas e o dado ainda te humilha.",
+  "jare, baiano artista, rola esse dado direito que nem arte finalizada, porra.",
+  "jare, o jacaré baiano que desenha pro Solkão, seu resultado saiu e nem a camisa de Dandadan salvou.",
+  "jare, seu artista baiano, esse dado tá mais feio que rascunho, mas o desenho final é teu.",
+  "jare, para de olhar pro dado como se fosse tela em branco e rola logo isso.",
+  "jare, jacaré baiano, eu sei que tu é bom artista; só não me pede pra elogiar esse número.",
+  "jare, baiano, camisa de Dandadan e tudo, mas rolagem boa mesmo só se tu desenhar uma de Dragon Ball de graça."
+];
+
+const frasesJarePunicao50 = [
+  "MERMAO JARE, {TEMPO} PRA GIRAR! TU JÁ ME ENCHEU O SACO, JACARÉ BAIANO. DESENHA UMA ARTE ESTILO DRAGON BALL DE GRAÇA QUE EU FINJO QUE FOI JUSTO.",
+  "jare, seu jacaré baiano artista, {TEMPO} de castigo! a camisa de Dandadan não te salva da 50h não, otário.",
+  "chega, jare! {TEMPO} pra tu girar. artista bom, baiano insistente, e agora de castigo. chora pro Solkão."
+];
+
+const frasesJarePunicao100 = [
+  "FALEI QUE IA AUMENTAR, JARE! {TEMPO} PRA GIRAR, SEU JACARÉ BAIANO. DANDADAN NÃO VAI TE SALVAR DESSA.",
+  "jare, {TEMPO} de castigo agora! tu é artista, é baiano, é jacaré e é surdo pra caralho. para de falar comigo.",
+  "AUMENTOU, JARE! {TEMPO} PRA GIRAR. O INSTAGRAM JAREPINCEL PODE POSTAR ESSA VERGONHA."
+];
+
+const frasesJarePunicao100Repetida = [
+  "JÁ SÃO 100 HORAS, JARE, SEU JACARÉ BAIANO! FALTAM {TEMPO}. DESENHA QUE TU É BOM NISSO E PARA DE ME ENCHER.",
+  "jare, {TEMPO}. É 100 HORAS. nem arte pro Solkão, nem camisa de Dandadan, nem choro de baiano muda isso.",
+  "jare, seu artista teimoso, {TEMPO} AINDA! EU JÁ FALEI 100 HORAS, PORRA. SOME DAQUI."
+];
+
 // Dado engolido: 10% de chance quando o resultado é 30 ou menos.
 const fraseDadoEngolido = "eita, engoli o dado, sem meme volta em umas 6 horas que te passo o valor";
 const fraseDadoEngolidoDepois = "foi mlal ta dificil de ler mas deu {X}, desculpa a demora hoje foi foda";
@@ -414,6 +494,13 @@ module.exports = {
   frasesPunicao100Repetida,
   USUARIO_ESPECIAL_ID,
   frasesUsuarioEspecial,
+  JARE_ID,
+  frasesJareGiro,
+  frasesJareCooldown,
+  frasesJareRolagem,
+  frasesJarePunicao50,
+  frasesJarePunicao100,
+  frasesJarePunicao100Repetida,
   fraseDadoEngolido,
   fraseDadoEngolidoDepois
 };

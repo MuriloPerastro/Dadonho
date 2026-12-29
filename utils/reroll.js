@@ -1,5 +1,7 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const { interpretarExpressao } = require("./parser/interpretador");
+const { dormir } = require("./espera");
+const { ehJare, atrasoJareMs, escolherFraseJareRolagem } = require("./jare");
 
 function limitarTexto(texto, max = 1900) {
     const s = String(texto ?? "");
@@ -10,6 +12,32 @@ function limitarTexto(texto, max = 1900) {
 function adicionarMencao(texto, userId) {
     const mencao = `<@${userId}>`;
     return `${limitarTexto(texto, 1900 - mencao.length - 1)} ${mencao}`;
+}
+
+function adicionarQuipJare(texto) {
+    return limitarTexto(`${limitarTexto(texto)}\n\n${escolherFraseJareRolagem()}`);
+}
+
+async function responderTextoReroll(interaction, { texto, row, userId }) {
+    if (!ehJare(userId)) {
+        return interaction.reply({
+            content: adicionarMencao(texto, userId),
+            components: row ? [row] : [],
+            allowedMentions: { parse: [], users: [userId] }
+        });
+    }
+
+    // Interação expira em 3s: adia em público antes de esperar os 5s+ do jare.
+    if (!interaction.deferred && !interaction.replied) {
+        await interaction.deferReply();
+    }
+    await dormir(atrasoJareMs());
+
+    return interaction.editReply({
+        content: adicionarQuipJare(texto),
+        components: row ? [row] : [],
+        allowedMentions: { parse: [] }
+    });
 }
 
 function encodePayload(payload) {
@@ -66,11 +94,10 @@ async function responderReroll(interaction, payload) {
             }
 
             const row = criarBotaoRerollSingle(expr);
-            const userId = interaction.user.id;
-            return interaction.reply({
-                content: adicionarMencao(resultado.mensagem, userId),
-                components: row ? [row] : [],
-                allowedMentions: { parse: [], users: [userId] }
+            return responderTextoReroll(interaction, {
+                texto: resultado.mensagem,
+                row,
+                userId: interaction.user.id
             });
         }
 
@@ -88,11 +115,10 @@ async function responderReroll(interaction, payload) {
             }
 
             const row = criarBotaoRerollMulti(exprs);
-            const userId = interaction.user.id;
-            return interaction.reply({
-                content: adicionarMencao(respostas.join("\n\n"), userId),
-                components: row ? [row] : [],
-                allowedMentions: { parse: [], users: [userId] }
+            return responderTextoReroll(interaction, {
+                texto: respostas.join("\n\n"),
+                row,
+                userId: interaction.user.id
             });
         }
 
