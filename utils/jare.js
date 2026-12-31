@@ -1,5 +1,5 @@
 const { randomInt } = require("node:crypto");
-const { JARE_ID, frasesJareRolagem } = require("./frases");
+const { JARE_ID, ID_DANIEL, frasesJareRolagem } = require("./frases");
 
 const ATRASO_MIN_MS = 5000;
 const ATRASO_MAX_MS = 8000;
@@ -8,9 +8,14 @@ function ehJare(userId) {
     return userId !== undefined && userId !== null && String(userId) === JARE_ID;
 }
 
-// O jare é chamado pelo apelido (sem ping); os demais continuam com <@id>.
+function ehDaniel(userId) {
+    return userId !== undefined && userId !== null && String(userId) === ID_DANIEL;
+}
+
+// O jare e o daniel são chamados pelo apelido (sem ping); os demais continuam com <@id>.
 function rotuloUsuario(userId, fallback = "alguém") {
     if (ehJare(userId)) return "jare";
+    if (ehDaniel(userId)) return "daniel";
     if (userId !== undefined && userId !== null && String(userId).trim()) {
         return `<@${userId}>`;
     }
@@ -19,7 +24,7 @@ function rotuloUsuario(userId, fallback = "alguém") {
 
 function semJare(ids) {
     if (!Array.isArray(ids)) return [];
-    return ids.filter((id) => id !== undefined && id !== null && !ehJare(id));
+    return ids.filter((id) => id !== undefined && id !== null && !ehJare(id) && !ehDaniel(id));
 }
 
 let sortearAtraso = () => randomInt(ATRASO_MIN_MS, ATRASO_MAX_MS + 1);
@@ -40,7 +45,9 @@ function escolherFraseJareRolagem() {
 
 module.exports = {
     JARE_ID,
+    ID_DANIEL,
     ehJare,
+    ehDaniel,
     rotuloUsuario,
     semJare,
     atrasoJareMs,

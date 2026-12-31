@@ -19,6 +19,7 @@ const {
     frasesPunicao100Repetida,
     USUARIO_ESPECIAL_ID,
     frasesUsuarioEspecial,
+    frasesDaniel,
     fraseDadoEngolido,
     frasesJareGiro,
     frasesJareCooldown,
@@ -27,7 +28,7 @@ const {
     frasesJarePunicao100Repetida
 } = require("./frases");
 const { dormir } = require("./espera");
-const { ehJare, rotuloUsuario, atrasoJareMs, semJare } = require("./jare");
+const { ehJare, ehDaniel, rotuloUsuario, atrasoJareMs, semJare } = require("./jare");
 const { obterCanal } = require("./configuracoes");
 const { tentarGirar, tempoRestante } = require("./cooldowns");
 const { calcularBonus } = require("./bonus");
@@ -346,8 +347,20 @@ function deveEngolirDado(total, sorteio) {
     return Number(total) <= VALOR_MAXIMO_DADO_ENGOLIDO && valor < CHANCE_DADO_ENGOLIDO;
 }
 
-// Frases exclusivas do usuário especial: substituem todas as frases normais do giro.
+// Frases exclusivas do usuário especial e do Daniel: substituem todas as frases normais do giro.
 function escolherFraseEspecial({ userId, resultado }) {
+    if (ehDaniel(userId)) {
+        const lista = frasesDaniel.map((texto) => ({ texto }));
+        const item = escolherEvitandoRepeticao(lista, `daniel:${userId}`)
+            || lista[0]
+            || { texto: "daniel tirou {X}, larga a lactose e vai trabalhar." };
+        return {
+            texto: String(item.texto).replaceAll("{X}", "`" + resultado + "`"),
+            files: [],
+            mencionaJogador: false
+        };
+    }
+
     const item = escolherEvitandoRepeticao(frasesUsuarioEspecial, `especial:${userId}`)
         || frasesUsuarioEspecial[0];
     const mencao = `<@${userId}>`;
@@ -384,6 +397,7 @@ async function executarGiro({
     const canalConfigurado = obterCanal(guildId);
     const semMeme = modoSemMemeAtivo(user.id);
     const usuarioEspecial = ehUsuarioEspecial(user.id);
+    const frasesProprias = usuarioEspecial || ehDaniel(user.id);
 
     // O emoji vai em uma segunda mensagem, logo depois da frase.
     async function enviarEmojiSeparado(emoji, { efemero = false } = {}) {
@@ -533,7 +547,7 @@ async function executarGiro({
     // Evento de colecionavel (substitui a frase normal desta rodada).
     // O usuário especial só usa as frases exclusivas dele, então não entra em eventos.
     let eventoColecionavel = null;
-    if (canalConfigurado && !semMeme && !usuarioEspecial) {
+    if (canalConfigurado && !semMeme && !frasesProprias) {
         eventoColecionavel = rolarEventoColecionavel(total);
     }
 
@@ -541,7 +555,7 @@ async function executarGiro({
     let frase;
     if (semMeme) {
         frase = `${mencaoJogador} girou e tirou **${total}**.`;
-    } else if (usuarioEspecial) {
+    } else if (frasesProprias) {
         escolhaEspecial = escolherFraseEspecial({ userId: user.id, resultado: total });
         frase = escolhaEspecial.texto;
     } else if (eventoColecionavel) {
@@ -555,12 +569,12 @@ async function executarGiro({
     }
 
     let texto = frase;
-    if (bonus > 0 && !usuarioEspecial) {
+    if (bonus > 0 && !frasesProprias) {
         texto += `\n-# (base ${base} + bônus ${bonus} = ${total})`;
     }
 
     if (total === MAXIMO) {
-        if (!usuarioEspecial) {
+        if (!frasesProprias) {
             texto = `@everyone ELE CONSEGUIU ELE *CONSEGUIUUUUUU ARROTO E MORRE*\n\n${texto}`;
         }
         if (canalConfigurado) {
@@ -577,12 +591,12 @@ async function executarGiro({
     const emoji = await escolherEmojiDaMensagem(frase, { guildId, guild, semMeme });
 
     const usuariosPermitidos = semJare([user.id]);
-    if (!usuarioEspecial && ultimoGirador?.userId && !usuariosPermitidos.includes(ultimoGirador.userId)) {
+    if (!frasesProprias && ultimoGirador?.userId && !usuariosPermitidos.includes(ultimoGirador.userId)) {
         usuariosPermitidos.push(ultimoGirador.userId);
     }
 
     const allowedMentions = { users: semJare(usuariosPermitidos) };
-    if (total === MAXIMO && !usuarioEspecial) {
+    if (total === MAXIMO && !frasesProprias) {
         allowedMentions.parse = ["everyone"];
     }
 

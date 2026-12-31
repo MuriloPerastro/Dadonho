@@ -465,6 +465,58 @@ const frasesJarePunicao100Repetida = [
   "jare, seu artista teimoso, {TEMPO} AINDA! EU JÁ FALEI 100 HORAS, PORRA. SOME DAQUI."
 ];
 
+// ---------------------------------------------------------------------------
+// Frases exclusivas do usuário 456958373154258945 ("daniel"): lactose,
+// "como tá o trampo?", xingamento, elogio, passivo-agressivo, elogio
+// disfarçado de ofensa, risada e a piada da fruta do Loki (One Piece lvl 1).
+// Ele não usa nenhuma das frases normais do giro: só estas.
+// Placeholder: {X} = resultado do giro.
+// ---------------------------------------------------------------------------
+const ID_DANIEL = "456958373154258945";
+
+const frasesDaniel = [
+  "daniel, tomou {X} e tá todo cagado de lactose, larga o queijo e vai trabalhar, seu bosta.",
+  "daniel, {X}! parabéns, artista do trampo e ainda aguenta lactose, orgulho de você.",
+  "claro daniel, {X}, como sempre... e o trampo, tá rendendo ou tá igual teu estômago com leite?",
+  "daniel, esse {X} só podia vir de alguém que trabalha muito e ainda tem coragem de encarar lactose, seu bosta.",
+  "KKKKK {X}! daniel passou dos limites na lactose e no trampo também, rindo de você desde já.",
+  "clb lk, daniel, tu queria a fruta do loki pra virar uma akuma no mi de one piece lvl 1 e tirou {X}? otário.",
+  "daniel, {X}? tu tá mais empedrado que queijo velho, desculpa a lactose não, seu preguiçoso.",
+  "daniel, {X}! admiro tua coragem de encarar um sorvete inteiro e ainda sorrir, és um artista da lactose.",
+  "espero que o trampo esteja bem, daniel, porque esse {X} aí não ajudou em nada, como sempre.",
+  "KKKKKK daniel, {X}? tu queria a fruta do loki, era pra ser uma akuma no mi de one piece lvl 1 e veio isso, tô rindo até agora.",
+  "daniel, {X}! vai trabalhar seu corno, ao invés de ficar gemendo com dor de barriga de leite.",
+  "olha o {X} do daniel... trabalhador dedicado, esforçado, e ainda intolerante a lactose, ou seja, um desastre completo com boas intenções.",
+  "daniel, {X}! parabéns, você é um trabalhador esforçado, dedicado e ainda aguenta lactose sem chorar, orgulho.",
+  "KKKKK daniel tirou {X} e já tá correndo pro banheiro por causa da lactose, ri de você mesmo, vai.",
+  "claro daniel, {X}, como sempre. tomara que o leite tenha descido bem, espero que sim.",
+  "daniel, {X}? isso não é lá grandes coisas pro teu trampo, seu filho da puta, se esforça.",
+  "daniel, {X}! só um gênio que queria a fruta do loki pra uma akuma no mi de one piece lvl 1 pra fazer uma rolagem tão... especial.",
+  "daniel, {X}! tu é intolerante a lactose e ainda insiste no queijo antes de trabalhar, seu burro.",
+  "daniel, {X}! teu trampo tá orgulhoso de ti, trabalhador, e eu também, mesmo com essa lactose toda.",
+  "claro daniel, {X}. o trampo tá ótimo, né? e o estômago com a lactose? tudo em ordem, como sempre.",
+  "KKKKK {X}, daniel! rindo de você no trampo e no dado ao mesmo tempo.",
+  "daniel, {X}? a fruta do loki virou uma akuma no mi de one piece lvl 1 e ainda te deu intolerância a lactose, otário.",
+  "clb lk daniel, {X}! queria a fruta do loki pra quê? pra continuar sendo esse bosta com lactose?",
+  "daniel, {X}. parabéns pelo esforço no trampo, dedicado como sempre, pena que o resultado é essa merda.",
+  "daniel, {X}! admiro tua resistência: mesmo com lactose, tu não desiste, és um guerreiro.",
+  "claro daniel, {X}. rindo de você é pouco, espero que o trampo compense.",
+  "daniel, {X}?! vai pro banheiro resolver essa lactose, seu desastre, e para de me encher.",
+  "daniel, {X}! tu sonha com a fruta do loki e uma akuma no mi de one piece lvl 1, mas na real merecia um troféu de artista da lactose.",
+  "KKKKK {X}! daniel no trampo comendo queijo e passando mal de lactose, clássico.",
+  "daniel, {X}! trabalhador exemplar, parabéns mesmo, o trampo tem sorte de ter você.",
+  "daniel, {X}. tu tá de brincadeira, né? larga o sorvete, vai trabalhar, seu bosta.",
+  "claro daniel, {X}, como sempre. a fruta do loki tava esperando alguém melhor, espero que entenda.",
+  "daniel, {X}! que orgulho: superar a lactose e ainda fazer essa rolagem digna de artista... digo, de desastre.",
+  "daniel, {X}? toma vergonha na cara, seu teimoso do caralho.",
+  "KKKKK daniel, {X}! o trampo tá de parabéns e tu aí querendo a fruta do loki pra virar akuma no mi de one piece lvl 1, rindo muito.",
+  "daniel, {X}! dedicado no trampo, esforçado e ainda encara um leite gelado, tu é gente boa.",
+  "claro daniel, {X}. tomara que o trampo e o estômago aguentem a lactose, como sempre.",
+  "daniel, {X}! se fode, seu corno: nem o queijo nem o trampo te salvaram hoje.",
+  "daniel, {X}! parabéns, trabalhador, dedicado... e com essa lactose toda não sei como ainda tem estômago pra isso.",
+  "KKKKK daniel, {X}! ri de você no trampo, ri da tua lactose, ri de tu querer a fruta do loki. clb lk, otário."
+];
+
 // Dado engolido: 10% de chance quando o resultado é 30 ou menos.
 const fraseDadoEngolido = "eita, engoli o dado, sem meme volta em umas 6 horas que te passo o valor";
 const fraseDadoEngolidoDepois = "foi mlal ta dificil de ler mas deu {X}, desculpa a demora hoje foi foda";
@@ -501,6 +553,8 @@ module.exports = {
   frasesJarePunicao50,
   frasesJarePunicao100,
   frasesJarePunicao100Repetida,
+  ID_DANIEL,
+  frasesDaniel,
   fraseDadoEngolido,
   fraseDadoEngolidoDepois
 };

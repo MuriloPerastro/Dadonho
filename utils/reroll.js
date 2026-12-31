@@ -1,7 +1,7 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const { interpretarExpressao } = require("./parser/interpretador");
 const { dormir } = require("./espera");
-const { ehJare, atrasoJareMs, escolherFraseJareRolagem } = require("./jare");
+const { ehJare, ehDaniel, atrasoJareMs, escolherFraseJareRolagem } = require("./jare");
 
 function limitarTexto(texto, max = 1900) {
     const s = String(texto ?? "");
@@ -20,6 +20,14 @@ function adicionarQuipJare(texto) {
 }
 
 async function responderTextoReroll(interaction, { texto, row, userId }) {
+    if (ehDaniel(userId)) {
+        return interaction.reply({
+            content: limitarTexto(`${texto} daniel`, 1900),
+            components: row ? [row] : [],
+            allowedMentions: { parse: [] }
+        });
+    }
+
     if (!ehJare(userId)) {
         return interaction.reply({
             content: adicionarMencao(texto, userId),

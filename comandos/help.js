@@ -17,6 +17,7 @@ module.exports = {
             "Depois de algumas mensagens do The 1000, o Dadonho manda um emoji customizado do servidor em uma mensagem separada.",
             "No The 1000 o Dadonho marca o jogador com @ em vez de usar o nome.",
             "O usuário `jare` é tratado de forma especial: é chamado de `jare` (sem ping), recebe frases próprias e o Dadonho demora 5s ou mais para responder.",
+            "O usuário `daniel` é tratado de forma especial: é chamado de `daniel` (sem ping) e recebe 40 frases próprias no giro (lactose, como tá o trampo, fruta do Loki e mais).",
             "Às vezes, com resultado até 30, o Dadonho engole o dado e só entrega o valor 6 horas depois.",
             "`/ficha` - mostra sua galeria de figures colecionáveis.",
             "`/semmeme` - alterna o modo sem meme.",
