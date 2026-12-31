@@ -19,8 +19,16 @@ const {
     frasesPunicao100Repetida,
     USUARIO_ESPECIAL_ID,
     frasesUsuarioEspecial,
-    fraseDadoEngolido
+    frasesDaniel,
+    fraseDadoEngolido,
+    frasesJareGiro,
+    frasesJareCooldown,
+    frasesJarePunicao50,
+    frasesJarePunicao100,
+    frasesJarePunicao100Repetida
 } = require("./frases");
+const { dormir } = require("./espera");
+const { ehJare, ehDaniel, rotuloUsuario, atrasoJareMs, semJare } = require("./jare");
 const { obterCanal } = require("./configuracoes");
 const { tentarGirar, tempoRestante } = require("./cooldowns");
 const { calcularBonus } = require("./bonus");
@@ -117,15 +125,11 @@ function aplicarPlaceholders(texto, {
         .replaceAll("{AUTORIDADE}", autoridade || dono || "quem manda aqui");
 }
 
-function esperar(milissegundos) {
-    return new Promise((resolve) => setTimeout(resolve, milissegundos));
-}
-
 const ultimaBuscaMembros = new Map();
 
 async function obterContextoCooldown(guild, member, user) {
     const nomeJogador = member?.displayName || user?.globalName || user?.username || "jogador";
-    const mencaoJogador = user?.id ? `<@${user.id}>` : nomeJogador;
+    const mencaoJogador = user?.id ? rotuloUsuario(user.id, nomeJogador) : nomeJogador;
     const servidor = guild || member?.guild || null;
 
     let donoId = servidor?.ownerId || null;
@@ -166,8 +170,8 @@ async function obterContextoCooldown(guild, member, user) {
         if (melhor) autoridadeId = melhor.id;
     }
 
-    const dono = donoId ? `<@${donoId}>` : "o dono do servidor";
-    const autoridade = autoridadeId ? `<@${autoridadeId}>` : dono;
+    const dono = rotuloUsuario(donoId, "o dono do servidor");
+    const autoridade = rotuloUsuario(autoridadeId, dono);
 
     return {
         nomeJogador,
@@ -191,7 +195,7 @@ function obterContextoPrevio(guildId, userIdAtual) {
         return {
             id: ultimo.userId,
             nome,
-            mencao: `<@${ultimo.userId}>`,
+            mencao: rotuloUsuario(ultimo.userId),
             tempo: formatarTempo(restante)
         };
     } catch {
@@ -202,7 +206,7 @@ function obterContextoPrevio(guildId, userIdAtual) {
 function escolherFrase({ resultado, nomeJogador, ultimoGirador, userId }) {
     const fraseNumero = frasesNumericas[String(resultado)];
     // Numero tem chance pequena de aparecer como tempero (20%) se existir, mas o tom continua aleatorio.
-    const mencaoPrevio = ultimoGirador?.userId ? `<@${ultimoGirador.userId}>` : undefined;
+    const mencaoPrevio = ultimoGirador?.userId ? rotuloUsuario(ultimoGirador.userId) : undefined;
     if (fraseNumero && randomInt(0, 100) < 20) {
         return aplicarPlaceholders(fraseNumero, { x: resultado, player: nomeJogador, prev: mencaoPrevio });
     }
@@ -253,7 +257,54 @@ function escolherFraseCooldown(tempoFormatado, contexto = {}) {
         autoridade: contexto.autoridade
     });
 
-    return { frase, delayMs: escolhida.delayMs || 0 };
+    // Frases que dizem que o Dadonho "demora" ganham a pausa de 5s.
+    let delayMs = escolhida.delayMs || 0;
+    if (delayMs === 0 && /demor/i.test(escolhida.texto)) delayMs = DELAY_FRASE_DEMORA;
+
+    return { frase, delayMs };
+}
+
+function escolherFraseCooldownJare(tempoFormatado, contexto = {}) {
+    const lista = frasesJareCooldown.map((texto) => ({ texto, delayMs: DELAY_FRASE_DEMORA }));
+    const escolhida = escolherEvitandoRepeticao(lista, "jare:cooldown") || lista[0];
+    const frase = aplicarPlaceholders(escolhida.texto, {
+        x: 0,
+        player: "jare",
+        prev: contexto.prevNome || "",
+        prevMencao: contexto.prevMencao || "",
+        tempo: tempoFormatado,
+        tempoPrev: contexto.tempoPrev || "",
+        dono: contexto.dono,
+        autoridade: contexto.autoridade
+    });
+    return { frase, delayMs: DELAY_FRASE_DEMORA };
+}
+
+function escolherFrasePunicaoJare(tipo, tempoFormatado, contexto = {}) {
+    const lista = tipo === "50h"
+        ? frasesJarePunicao50
+        : tipo === "100h_repetida"
+            ? frasesJarePunicao100Repetida
+            : frasesJarePunicao100;
+    const base = escolher(lista);
+    return aplicarPlaceholders(base, {
+        x: 0,
+        player: "jare",
+        tempo: tempoFormatado,
+        dono: contexto.dono,
+        autoridade: contexto.autoridade
+    });
+}
+
+function escolherFraseJareGiro(resultado, contexto = {}) {
+    const lista = frasesJareGiro.map((texto) => ({ texto }));
+    const escolhida = escolherEvitandoRepeticao(lista, "jare:giro") || lista[0];
+    return aplicarPlaceholders(escolhida.texto, {
+        x: resultado,
+        player: "jare",
+        prev: contexto.prev,
+        prevMencao: contexto.prevMencao
+    });
 }
 
 function escolherFrasePunicao(tipo, tempoFormatado, contexto = {}) {
@@ -296,8 +347,20 @@ function deveEngolirDado(total, sorteio) {
     return Number(total) <= VALOR_MAXIMO_DADO_ENGOLIDO && valor < CHANCE_DADO_ENGOLIDO;
 }
 
-// Frases exclusivas do usuário especial: substituem todas as frases normais do giro.
+// Frases exclusivas do usuário especial e do Daniel: substituem todas as frases normais do giro.
 function escolherFraseEspecial({ userId, resultado }) {
+    if (ehDaniel(userId)) {
+        const lista = frasesDaniel.map((texto) => ({ texto }));
+        const item = escolherEvitandoRepeticao(lista, `daniel:${userId}`)
+            || lista[0]
+            || { texto: "daniel tirou {X}, larga a lactose e vai trabalhar." };
+        return {
+            texto: String(item.texto).replaceAll("{X}", "`" + resultado + "`"),
+            files: [],
+            mencionaJogador: false
+        };
+    }
+
     const item = escolherEvitandoRepeticao(frasesUsuarioEspecial, `especial:${userId}`)
         || frasesUsuarioEspecial[0];
     const mencao = `<@${userId}>`;
@@ -334,6 +397,7 @@ async function executarGiro({
     const canalConfigurado = obterCanal(guildId);
     const semMeme = modoSemMemeAtivo(user.id);
     const usuarioEspecial = ehUsuarioEspecial(user.id);
+    const frasesProprias = usuarioEspecial || ehDaniel(user.id);
 
     // O emoji vai em uma segunda mensagem, logo depois da frase.
     async function enviarEmojiSeparado(emoji, { efemero = false } = {}) {
@@ -375,22 +439,29 @@ async function executarGiro({
                 tempoPrev: previo?.tempo || ""
             };
 
+            const jareUsuario = ehJare(user.id);
             let escolha;
             if (status.punicao === "50h" || status.punicao === "100h" || status.punicao === "100h_repetida") {
                 escolha = {
-                    frase: escolherFrasePunicao(status.punicao, tempo, contexto),
+                    frase: jareUsuario
+                        ? escolherFrasePunicaoJare(status.punicao, tempo, contexto)
+                        : escolherFrasePunicao(status.punicao, tempo, contexto),
                     delayMs: 0
                 };
             } else {
-                escolha = escolherFraseCooldown(tempo, contexto);
+                escolha = jareUsuario
+                    ? escolherFraseCooldownJare(tempo, contexto)
+                    : escolherFraseCooldown(tempo, contexto);
             }
 
-            const delayMs = escolha.delayMs > 0 ? escolha.delayMs : randomInt(400, 1600);
+            let delayMs = escolha.delayMs > 0 ? escolha.delayMs : randomInt(400, 1600);
+            if (jareUsuario) delayMs = Math.max(delayMs, atrasoJareMs());
 
             // No /girar, interações expiram em 3s: adia antes de esperar 5s.
-            if (escolha.delayMs >= 3000 && typeof adiarResposta === "function") {
+            if ((escolha.delayMs >= 3000 || jareUsuario) && typeof adiarResposta === "function") {
                 try {
-                    await adiarResposta();
+                    if (jareUsuario) await adiarResposta(true);
+                    else await adiarResposta();
                 } catch (erro) {
                     console.error("Erro ao adiar resposta do giro:", erro);
                 }
@@ -407,12 +478,12 @@ async function executarGiro({
                 }
             }
 
-            if (delayMs > 0) await esperar(delayMs);
+            if (delayMs > 0) await dormir(delayMs);
 
-            const mencoes = [...new Set(
+            const mencoes = semJare([...new Set(
                 [user.id, contexto.donoId, contexto.autoridadeId, contexto.prevId]
                     .filter((id) => typeof id === "string" && id.length > 0)
-            )];
+            )]);
 
             await responderEphemeral(frase, mencoes.length > 0
                 ? { allowedMentions: { users: mencoes } }
@@ -426,7 +497,8 @@ async function executarGiro({
     const bonus = canalConfigurado ? calcularBonus(guildId, member) : 0;
     const total = Math.min(MAXIMO, base + bonus);
     const nomeJogador = member?.displayName || user.globalName || user.username;
-    const mencaoJogador = `<@${user.id}>`;
+    const jareUsuario = ehJare(user.id);
+    const mencaoJogador = rotuloUsuario(user.id, nomeJogador);
     const ultimoGirador = canalConfigurado ? obterUltimoGirador(guildId) : null;
 
     // Dado engolido: esconde o resultado e entrega o valor 6 horas depois.
@@ -448,6 +520,14 @@ async function executarGiro({
             console.error("Erro ao agendar entrega do dado engolido:", erro);
         }
 
+        if (jareUsuario && typeof adiarResposta === "function") {
+            try {
+                await adiarResposta(false);
+            } catch (erro) {
+                console.error("Erro ao adiar resposta do giro:", erro);
+            }
+        }
+
         if (typeof indicarDigitando === "function") {
             try {
                 await indicarDigitando();
@@ -456,7 +536,7 @@ async function executarGiro({
             }
         }
 
-        await esperar(randomInt(400, 1600));
+        await dormir(jareUsuario ? atrasoJareMs() : randomInt(400, 1600));
 
         const emoji = await escolherEmojiDaMensagem(fraseDadoEngolido, { guildId, guild, semMeme });
         await responder(fraseDadoEngolido, { allowedMentions: { parse: [] } });
@@ -467,7 +547,7 @@ async function executarGiro({
     // Evento de colecionavel (substitui a frase normal desta rodada).
     // O usuário especial só usa as frases exclusivas dele, então não entra em eventos.
     let eventoColecionavel = null;
-    if (canalConfigurado && !semMeme && !usuarioEspecial) {
+    if (canalConfigurado && !semMeme && !frasesProprias) {
         eventoColecionavel = rolarEventoColecionavel(total);
     }
 
@@ -475,22 +555,26 @@ async function executarGiro({
     let frase;
     if (semMeme) {
         frase = `${mencaoJogador} girou e tirou **${total}**.`;
-    } else if (usuarioEspecial) {
+    } else if (frasesProprias) {
         escolhaEspecial = escolherFraseEspecial({ userId: user.id, resultado: total });
         frase = escolhaEspecial.texto;
     } else if (eventoColecionavel) {
         frase = fraseEventoColecionavel(eventoColecionavel, { nomeJogador: mencaoJogador, resultado: total });
+    } else if (jareUsuario) {
+        frase = escolherFraseJareGiro(total, {
+            prev: ultimoGirador?.userId ? rotuloUsuario(ultimoGirador.userId) : undefined
+        });
     } else {
         frase = escolherFrase({ resultado: total, nomeJogador: mencaoJogador, ultimoGirador, userId: user.id });
     }
 
     let texto = frase;
-    if (bonus > 0 && !usuarioEspecial) {
+    if (bonus > 0 && !frasesProprias) {
         texto += `\n-# (base ${base} + bônus ${bonus} = ${total})`;
     }
 
     if (total === MAXIMO) {
-        if (!usuarioEspecial) {
+        if (!frasesProprias) {
             texto = `@everyone ELE CONSEGUIU ELE *CONSEGUIUUUUUU ARROTO E MORRE*\n\n${texto}`;
         }
         if (canalConfigurado) {
@@ -506,19 +590,37 @@ async function executarGiro({
     // enviado em uma mensagem separada depois da frase.
     const emoji = await escolherEmojiDaMensagem(frase, { guildId, guild, semMeme });
 
-    const usuariosPermitidos = [user.id];
-    if (!usuarioEspecial && ultimoGirador?.userId && !usuariosPermitidos.includes(ultimoGirador.userId)) {
+    const usuariosPermitidos = semJare([user.id]);
+    if (!frasesProprias && ultimoGirador?.userId && !usuariosPermitidos.includes(ultimoGirador.userId)) {
         usuariosPermitidos.push(ultimoGirador.userId);
     }
 
-    const allowedMentions = { users: usuariosPermitidos };
-    if (total === MAXIMO && !usuarioEspecial) {
+    const allowedMentions = { users: semJare(usuariosPermitidos) };
+    if (total === MAXIMO && !frasesProprias) {
         allowedMentions.parse = ["everyone"];
     }
 
     const payload = { allowedMentions };
     if (escolhaEspecial?.files?.length > 0) {
         payload.files = escolhaEspecial.files;
+    }
+
+    if (jareUsuario) {
+        if (typeof adiarResposta === "function") {
+            try {
+                await adiarResposta(false);
+            } catch (erro) {
+                console.error("Erro ao adiar resposta do giro:", erro);
+            }
+        }
+        if (typeof indicarDigitando === "function") {
+            try {
+                await indicarDigitando();
+            } catch {
+                // indicador de digitação é opcional
+            }
+        }
+        await dormir(atrasoJareMs());
     }
 
     await responder(texto, payload);
@@ -530,12 +632,13 @@ async function executarGiro({
         if (res.ok && res.novo) {
             const aviso = `${mencaoJogador} desbloqueou a figure **${eventoColecionavel.nome}**! Acesse \`/ficha\` para ver sua galeria.`;
             const arquivo = caminhoImagemColecionavel(eventoColecionavel);
-            const payload = { content: aviso, files: [arquivo], allowedMentions: { users: [user.id] } };
+            const allowedMentions = { users: semJare([user.id]) };
+            const payload = { content: aviso, files: [arquivo], allowedMentions };
             if (typeof responderFollowUp === "function") {
                 await responderFollowUp(payload);
             } else {
                 try {
-                    await responder(aviso, { files: [arquivo], allowedMentions: { users: [user.id] } });
+                    await responder(aviso, { files: [arquivo], allowedMentions });
                 } catch (_) {
                     // ignora falha do fallback
                 }
@@ -550,9 +653,13 @@ module.exports = {
     _teste: {
         escolherFraseCooldown,
         escolherFrasePunicao,
+        escolherFraseCooldownJare,
+        escolherFrasePunicaoJare,
+        escolherFraseJareGiro,
         escolherFraseEspecial,
         ehUsuarioEspecial,
         aplicarPlaceholders,
+        obterContextoCooldown,
         obterContextoPrevio,
         POOL_COOLDOWN_GERAL,
         POOL_COOLDOWN_PREVIO,

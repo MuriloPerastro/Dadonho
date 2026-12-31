@@ -10,6 +10,9 @@ const { executarGiro } = require("./utils/giro");
 const persistencia = require("./utils/persistencia");
 const emojis = require("./utils/emojis");
 const dadosEngolidos = require("./utils/dados_engolidos");
+const { reivindicarMensagem } = require("./utils/dedupe_mensagens");
+const { dormir } = require("./utils/espera");
+const { ehJare, atrasoJareMs, escolherFraseJareRolagem } = require("./utils/jare");
 const { criarBotaoRerollSingle, criarBotaoRerollMulti, decodePayload, responderReroll } = require("./utils/reroll");
 
 const client = new Client({
@@ -70,6 +73,21 @@ function limitarTexto(texto, max = 1900) {
     const s = String(texto ?? "");
     if (s.length <= max) return s;
     return s.slice(0, max - 20) + "\n...(cortado)";
+}
+
+// O jare espera 5s+ antes de receber a rolagem e ganha uma provocação no final.
+async function prepararRolagemJare(message, texto) {
+    if (!ehJare(message.author?.id)) return texto;
+    if (typeof message.channel?.sendTyping === "function") {
+        try {
+            await message.channel.sendTyping();
+        } catch {
+            // indicador de digitação é opcional
+        }
+    }
+    await dormir(atrasoJareMs());
+    const quip = escolherFraseJareRolagem();
+    return `${limitarTexto(texto, 1900 - quip.length - 2)}\n\n${quip}`;
 }
 
 // Trata interações (slash commands + botões).
@@ -160,11 +178,11 @@ client.on("messageCreate", async message => {
     if (message.author.bot) return;
     if (!message.guild) return;
 
-    // Em um deploy novo o arquivo local pode estar vazio; espera o backup do Discord.
-    await persistencia.aguardar();
-
     const texto = normalizarConteudo(message);
     if (!texto) return;
+
+    // Em um deploy novo o arquivo local pode estar vazio; espera o backup do Discord.
+    await persistencia.aguardar();
 
     const canalConfigurado = obterCanal(message.guild.id);
     const noCanalDoJogo = canalConfigurado && message.channelId === canalConfigurado;
@@ -172,6 +190,9 @@ client.on("messageCreate", async message => {
     // The 1000 (girar): somente no canal configurado.
     if (ehGatilhoGirar(texto)) {
         if (!noCanalDoJogo) return;
+        // Evita girar duas vezes se o evento da mesma mensagem chegar duplicado
+        // ou se houver outra instância do bot rodando junto.
+        if (!reivindicarMensagem(message.id)) return;
         try {
             await executarGiro({
                 guildId: message.guild.id,
@@ -205,10 +226,12 @@ client.on("messageCreate", async message => {
             }
         }
         if (respostas.length > 0) {
+            if (!reivindicarMensagem(message.id)) return;
             try {
                 const row = criarBotaoRerollMulti(exprsValidas);
+                const conteudo = await prepararRolagemJare(message, respostas.join("\n\n"));
                 await message.reply({
-                    content: limitarTexto(respostas.join("\n\n")),
+                    content: limitarTexto(conteudo),
                     components: row ? [row] : [],
                     allowedMentions: { parse: [] }
                 });
@@ -232,10 +255,13 @@ client.on("messageCreate", async message => {
     const resultado = interpretarExpressao(expr);
     if (!resultado.sucesso) return;
 
+    if (!reivindicarMensagem(message.id)) return;
+
     try {
         const row = criarBotaoRerollSingle(expr);
+        const conteudo = await prepararRolagemJare(message, resultado.mensagem);
         await message.reply({
-            content: limitarTexto(resultado.mensagem),
+            content: limitarTexto(conteudo),
             components: row ? [row] : [],
             allowedMentions: { parse: [] }
         });

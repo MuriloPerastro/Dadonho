@@ -22,9 +22,9 @@ module.exports = {
             guild: interaction.guild,
             user: interaction.user,
             member: interaction.member,
-            adiarResposta: async () => {
+            adiarResposta: async (ephemeral = true) => {
                 if (adiado || interaction.deferred || interaction.replied) return;
-                await interaction.deferReply({ ephemeral: true });
+                await interaction.deferReply({ ephemeral: Boolean(ephemeral) });
                 adiado = true;
             },
             responderEphemeral: (content, opts = {}) => {
