@@ -112,6 +112,15 @@ O canal do The 1000, o status dos bônus e os cargos com bônus são salvos em `
 - Para um lugar fixo e fácil de achar, crie um canal privado `#dadonho-config` e dê ao bot permissão de ver, enviar e ler mensagens.
 - Para o Dadonho descobrir a pessoa com o maior cargo do servidor (e não só o dono), ative **Server Members Intent** no Discord Developer Portal e defina `DADONHO_MEMBERS_INTENT=true` no `.env`.
 
+## Frases com IA (opcional)
+
+Com `DADONHO_IA=true` e uma chave em `IA_API_KEY`, o Dadonho tenta gerar as frases do giro comum e do cooldown usando o histórico recente do canal configurado (as últimas 60 mensagens de pessoas, guardadas em `dados/historico_canal.json`). Se a API falhar, estourar o limite ou a IA estiver desligada, ele usa as frases fixas normalmente.
+
+- As frases exclusivas do jare, do Daniel e do usuário especial, os eventos de colecionável, as punições e o modo sem meme continuam fixos.
+- O endpoint, o modelo e os limites ficam no `.env` (veja `.env.example`): `IA_API_URL`, `IA_MODEL`, `IA_TIMEOUT_MS`, `IA_MAX_POR_MINUTO` e `IA_MAX_POR_DIA`.
+- As mensagens recentes do canal são enviadas ao provedor da IA a cada chamada e ficam salvas em `dados/historico_canal.json`.
+- Nunca coloque a chave da API no GitHub; use as variáveis de ambiente da hospedagem.
+
 ## Como usar
 
 1. Um administrador configura o canal do jogo com `/configurar`.

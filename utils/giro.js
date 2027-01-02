@@ -38,6 +38,8 @@ const { desbloquearItem } = require("./colecao");
 const { caminhoImagemColecionavel } = require("./galeria");
 const emojis = require("./emojis");
 const dadosEngolidos = require("./dados_engolidos");
+const historico = require("./historico");
+const ia = require("./ia");
 
 const MAXIMO = 1000;
 const DELAY_FRASE_DEMORA = 5000;
@@ -454,6 +456,34 @@ async function executarGiro({
                     : escolherFraseCooldown(tempo, contexto);
             }
 
+            // IA opcional: só para o cooldown comum. jare, Daniel, usuário especial,
+            // punições e modo sem meme continuam com as frases fixas de sempre.
+            const punicao = status.punicao === "50h" || status.punicao === "100h" || status.punicao === "100h_repetida";
+            if (!jareUsuario && !frasesProprias && !semMeme && !punicao && ia.iaAtiva()) {
+                // A chamada à IA pode passar dos 3s da interação do /girar: adia antes.
+                if (typeof adiarResposta === "function") {
+                    try {
+                        await adiarResposta(true);
+                    } catch (erro) {
+                        console.error("Erro ao adiar resposta do giro:", erro);
+                    }
+                }
+                if (typeof indicarDigitando === "function") {
+                    try {
+                        await indicarDigitando();
+                    } catch {
+                        // indicador de digitação é opcional
+                    }
+                }
+                const fraseIa = await ia.gerarFrase({
+                    tipo: "cooldown",
+                    usuario: contextoBase.nomeJogador,
+                    tempo,
+                    historico: historico.obterHistorico(guildId)
+                });
+                if (fraseIa) escolha = { frase: fraseIa, delayMs: 0 };
+            }
+
             let delayMs = escolha.delayMs > 0 ? escolha.delayMs : randomInt(400, 1600);
             if (jareUsuario) delayMs = Math.max(delayMs, atrasoJareMs());
 
@@ -565,7 +595,33 @@ async function executarGiro({
             prev: ultimoGirador?.userId ? rotuloUsuario(ultimoGirador.userId) : undefined
         });
     } else {
-        frase = escolherFrase({ resultado: total, nomeJogador: mencaoJogador, ultimoGirador, userId: user.id });
+        // IA opcional: tenta uma frase contextualizada; se falhar ou não estiver
+        // configurada, cai nas frases fixas normais (fallback).
+        let fraseIa = null;
+        if (ia.iaAtiva()) {
+            // A chamada à IA pode passar dos 3s da interação do /girar: adia antes.
+            if (typeof adiarResposta === "function") {
+                try {
+                    await adiarResposta(false);
+                } catch (erro) {
+                    console.error("Erro ao adiar resposta do giro:", erro);
+                }
+            }
+            if (typeof indicarDigitando === "function") {
+                try {
+                    await indicarDigitando();
+                } catch {
+                    // indicador de digitação é opcional
+                }
+            }
+            fraseIa = await ia.gerarFrase({
+                tipo: "giro",
+                resultado: total,
+                usuario: nomeJogador,
+                historico: historico.obterHistorico(guildId)
+            });
+        }
+        frase = fraseIa || escolherFrase({ resultado: total, nomeJogador: mencaoJogador, ultimoGirador, userId: user.id });
     }
 
     let texto = frase;

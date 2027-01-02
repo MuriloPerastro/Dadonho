@@ -14,6 +14,7 @@ const { reivindicarMensagem } = require("./utils/dedupe_mensagens");
 const { dormir } = require("./utils/espera");
 const { ehJare, atrasoJareMs, escolherFraseJareRolagem } = require("./utils/jare");
 const { criarBotaoRerollSingle, criarBotaoRerollMulti, decodePayload, responderReroll } = require("./utils/reroll");
+const historico = require("./utils/historico");
 
 const client = new Client({
     intents: [
@@ -186,6 +187,19 @@ client.on("messageCreate", async message => {
 
     const canalConfigurado = obterCanal(message.guild.id);
     const noCanalDoJogo = canalConfigurado && message.channelId === canalConfigurado;
+
+    // Guarda as últimas mensagens do canal configurado para dar contexto à IA.
+    // Bots já foram ignorados acima; aqui entram só mensagens de texto de pessoas.
+    if (noCanalDoJogo) {
+        historico.registrarMensagem({
+            guildId: message.guild.id,
+            messageId: message.id,
+            userId: message.author.id,
+            autor: message.member?.displayName || message.author.globalName || message.author.username,
+            texto,
+            em: message.createdTimestamp || Date.now()
+        });
+    }
 
     // The 1000 (girar): somente no canal configurado.
     if (ehGatilhoGirar(texto)) {
